@@ -93,7 +93,7 @@ def windows(walks: torch.Tensor, context_size: int) -> torch.Tensor:
 
 def train_node2vec(edge_index, num_nodes, dim=128, walk_length=40, context_size=10, walks_per_node=10,
                    p=1.0, q=1.0, epochs=1, batch_nodes=256, lr=0.01, seed=0, device="cpu", log=print,
-                   max_steps=None, ckpt_path=None, resume=False, ckpt_every=100):
+                   max_steps=None, ckpt_path=None, resume=False, ckpt_every=100, pause_file=None):
     """Skip-gram with negative sampling.
 
     Dense embedding + Adam on every device: SparseAdam is unavailable on MPS and on
@@ -115,6 +115,8 @@ def train_node2vec(edge_index, num_nodes, dim=128, walk_length=40, context_size=
     if ckpt_every <= 0:
         raise ValueError("ckpt_every must be positive")
     ckpt = Path(ckpt_path) if ckpt_path else None
+    if pause_file and ckpt is None:
+        raise ValueError("Cooperative embedding pause requires a checkpoint")
     signature = dict(num_nodes=num_nodes, dim=dim, walk_length=walk_length, context_size=context_size,
                      walks_per_node=walks_per_node, p=p, q=q, epochs=epochs, batch_nodes=batch_nodes,
                      lr=lr, seed=seed, device=str(device), max_steps=max_steps)
@@ -164,6 +166,9 @@ def train_node2vec(edge_index, num_nodes, dim=128, walk_length=40, context_size=
                                 "seconds": seconds + time.perf_counter() - segment_started}, pending)
                     pending.replace(ckpt)
                     log(f"node2vec checkpoint epoch {epoch} step {i + 1}/{steps}")
+                    if pause_file and Path(pause_file).exists():
+                        from .decoder import TrainingPaused
+                        raise TrainingPaused(f"Paused after node2vec epoch {epoch}, step {i + 1}")
                 if (i + 1) % 200 == 0:
                     log(f"  node2vec epoch {epoch} step {i + 1}/{steps} loss {total / (i + 1):.4f}")
         seconds += t.seconds
@@ -192,11 +197,13 @@ def run(data, p, q, seed, args, device):
 
     set_seed(seed)
     cfg = TrainConfig(lr=args.lr, max_epochs=args.max_epochs, patience=args.patience,
+                      score_test=not args.grid,
                       device=str(device), log_every=10,
                       ckpt_path=str(CKPT_DIR / f"{args.method}_p{p}_q{q}_seed{seed}.pt"), resume=False)
     res = train_link_predictor(FrozenEncoder(z), LinkDecoder(z.size(1), 256, dropout=args.dropout),
                                data.train_pos, data.num_nodes, data.eval_pairs, cfg)
-    print(f"p={p} q={q} seed {seed}: best epoch {res.best_epoch}  valid {res.valid}  test {res.test}")
+    print(f"p={p} q={q} seed {seed}: best epoch {res.best_epoch}  valid {res.valid}" +
+          ("" if args.grid else f"  test {res.test}"))
     if not args.grid:  # grid runs only select (p, q); scores are saved for the chosen config
         save_scores(args.method, seed, res.scores)
     append_result(args.method + ("_grid" if args.grid else ""), {
@@ -208,7 +215,7 @@ def run(data, p, q, seed, args, device):
         "embedding_seconds": None if emb_seconds is None else round(emb_seconds, 1),
         "best_epoch": res.best_epoch, "epochs_run": res.epochs_run,
         "seconds_per_epoch": round(res.seconds_per_epoch, 3),
-        "valid": res.valid, "test": res.test,
+        "valid": res.valid, **({} if args.grid else {"test": res.test}),
     })
     return res
 
