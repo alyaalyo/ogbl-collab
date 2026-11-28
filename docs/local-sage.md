@@ -75,9 +75,25 @@ probe when no local SAGE job is running, use `python -m collab.sage_local --prob
 
 The first full epoch completed in 96.80 seconds of training, approximately
 99.7 seconds including validation/checkpoint work, and its checkpoint was saved.
-At submission, the full seed-0 job is running; final quality metrics are
-pending. Existing MLP/node2vec results are already complete. Inspect the status
-file for live progress rather than inferring completion from this document.
+The run and automatic reports completed on 28 November 2026 at 03:51 Moscow
+time. It resumed from epoch 23 after a requested pause, selected epoch 323 on
+validation, and stopped at epoch 373 after 50 checks without improvement.
+Recorded training time is 38,390.436 seconds (10.66 hours), excluding the pause,
+validation, final inference and checkpoint I/O. This supersedes the timing
+estimate for this run; it is not an end-to-end wall-clock duration.
+
+| Graph variant | Validation Hits@50 (%) | Test Hits@20 (%) | Test Hits@50 (%) | Test Hits@100 (%) |
+|---|---:|---:|---:|---:|
+| Training only | 55.28 | 36.77 | 46.91 | 52.01 |
+| Training + 2018, same weights | N/A | 42.66 | 53.04 | 59.93 |
+
+Both reproduction criteria passed and both bucket reports were updated. All six
+score arrays exactly reproduce from the saved selected weights in official pair
+order; validation history, official metrics, hashes and AA disagreement indices
+passed the [artifact audit](../results/sage_local_audit.json).
+See the [role-1 interpretation](analysis-role1.md#graphsage-comparison-and-reproduction).
+Artifacts remain in the ignored local directories; committed tables/hashes do
+not replace the arrays or weights for a teammate who needs to rerun the audit.
 
 ## Reproduction gate and next analysis
 

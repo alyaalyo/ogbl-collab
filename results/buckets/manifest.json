@@ -56,6 +56,11 @@
       "method": "sage",
       "seeds": "0",
       "status": "missing scores (metrics only)"
+    },
+    {
+      "method": "sage_local",
+      "seeds": "0",
+      "status": "available"
     }
   ],
   "sources": [
@@ -98,6 +103,14 @@
     {
       "file": "node2vec_local_seed0_test_neg.npy",
       "sha256": "9921661c7b5cad1ee9c1469ed7798f0a2b820a23afe8b654c7b46eba04c10826"
+    },
+    {
+      "file": "sage_local_seed0_test_pos.npy",
+      "sha256": "86110c6a09072b2ab94effa78285de8b704bf9ea1868059e08d64813e54247c8"
+    },
+    {
+      "file": "sage_local_seed0_test_neg.npy",
+      "sha256": "51c092981b8296ab058ce1897d61e5266645f728602ef61421bdb76307a912f7"
     }
   ],
   "detail_files": [
@@ -105,6 +118,7 @@
     "aa_seed0__cn_seed0.npz",
     "aa_seed0__cn_aa_seed0.npz",
     "aa_seed0__mlp_local_seed0.npz",
-    "aa_seed0__node2vec_local_seed0.npz"
+    "aa_seed0__node2vec_local_seed0.npz",
+    "aa_seed0__sage_local_seed0.npz"
   ]
 }

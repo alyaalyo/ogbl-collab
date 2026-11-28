@@ -1,9 +1,9 @@
-# Role 1 analysis progress (27 Nov 2026)
+# Role 1 analysis progress (28 Nov 2026)
 
 The CN/AA midway PR is merged. This follow-up adds CN with AA tie-breaking,
 test-only scoring with 2018 edges, and a working bucket-analysis pipeline.
-The full dataset was scored locally on CPU. Independent seed-0 MLP and node2vec
-runs subsequently supplied scores for the learned-model comparisons below.
+The full dataset was scored locally on CPU. Independent seed-0 MLP, node2vec
+and GraphSAGE runs supplied scores for the learned-model comparisons below.
 
 ## Implemented and run
 
@@ -125,24 +125,66 @@ early stopping. Bucket partitions and overlap artifacts pass the full-data
 consistency audit recorded in [local_reproduction_audit.json](../results/local_reproduction_audit.json).
 These comparisons use one seed each and do not estimate run-to-run variance.
 
+## GraphSAGE comparison and reproduction
+
+The local CPU run finished on 28 November 2026. Validation selected epoch 323
+(Hits@50 55.28%); patience 50 stopped training at epoch 373. The training-only
+test result is 46.91%, within 48.10 +/- 2 percentage points. Reusing the same
+weights with 2018 edges gives 53.04%, within 54.63 +/- 2. Both checks passed
+before the corresponding bucket reports were generated. See
+[run details](local-sage.md) and [artifact audit](../results/sage_local_audit.json).
+
+| Test cohort | Positives | AA (%) | Node2vec local (%) | GraphSAGE local (%) |
+|---|---:|---:|---:|---:|
+| All | 46,329 | 52.40 | 49.21 | 46.91 |
+| No common neighbours | 21,061 | 0.00 | 7.16 | 12.15 |
+| Exactly one common neighbour | 5,949 | 83.34 | 50.90 | 43.22 |
+| 2-4 common neighbours | 9,466 | 100.00 | 89.26 | 76.68 |
+| At least 5 common neighbours | 9,853 | 100.00 | 99.58 | 94.82 |
+| Minimum endpoint degree 1-5 | 17,489 | 41.13 | 33.06 | 34.14 |
+| Repeat pair | 16,965 | 97.07 | 95.49 | 91.58 |
+| New pair | 29,364 | 26.59 | 22.47 | 21.10 |
+
+AA leads GraphSAGE by 5.49 percentage points overall in these runs. However,
+GraphSAGE hits 2,559 positives with zero common neighbours, where AA hits none.
+The two methods share 18,859 hits; 5,418 are AA-only and 2,873 GraphSAGE-only.
+Of GraphSAGE's exclusive hits, 2,559 have zero common neighbours and 314 have
+exactly one. Of AA's exclusive hits, 2,701 have one common neighbour, 2,207
+have 2-4 and 510 have at least five. Thus GraphSAGE's recovery of some pairs
+with little local structural evidence is outweighed by losses in other cohorts.
+These are observed disagreements, not a causal explanation or an evaluated
+ensemble. There is still no isolated-node cohort to support a cold-start claim.
+
+With validation edges as input, GraphSAGE improves by 6.13 points to 53.04%,
+while AA reaches 63.06%. On the fixed cohort that had zero common neighbours
+in the original training graph, GraphSAGE hits 21.83% and AA 22.48%. Their
+valinput hit sets share 22,161 positives; 7,054 are AA-only and 2,412
+GraphSAGE-only. Cohorts retain their original definitions even when added edges
+change neighbourhoods. All comparisons are preliminary single-seed observations.
+
+The six GraphSAGE score arrays exactly match inference from the saved selected
+weights in official pair order. The audit confirms finite float32 values,
+official evaluator metrics, validation selection/stopping, unchanged weights
+for valinput, reproduction gates, source hashes and exact AA intersection
+indices. Bucket totals and fixed-cohort checks also pass.
+
 ## Remaining inputs and final-report limits
 
 The merged repository records GraphSAGE seed 0 at 48.13% test Hits@50 and its
 valinput variant at 54.69%, both within the proposal's reproduction ranges.
 The original teammate runs still have only aggregate metrics locally.
-Independent MLP/node2vec scores are now available; GraphSAGE scores are not.
-A separate [local GraphSAGE run](local-sage.md) is now launched to obtain those
-scores. Its metrics and reproduction outcome are pending.
+Independent local scores now cover all three learned model families, including
+GraphSAGE's valinput variant. The preliminary cross-method comparison and
+AA/GraphSAGE disagreement analysis are complete for these seed-0 runs.
+Original teammate methods remain explicitly marked as missing scores; local
+reproductions are separate results, not reconstructed original predictions.
 
-Accordingly, these outputs contain local MLP/node2vec bucket values but no
-AA/GraphSAGE disagreements. Missing methods are explicitly listed in each
-report. A PDF with aggregate metrics cannot determine which pairs were hits.
-
-To finish the main cross-method deliverable, obtain:
+For the final multi-seed comparison and team report, obtain:
 
 - final MLP/node2vec seed files and records (local seed 0 is now available;
   the original teammate runs remain separate);
-- `sage_seed{k}_test_{pos,neg}.npy` and `sage_valinput_seed{k}_test_{pos,neg}.npy`;
+- the final GraphSAGE seed files and records for both graph variants
+  (local seed 0 is now available);
 - final seed lists and corresponding result records/configurations (ten seeds,
   or the agreed fallback), plus the teammates' report sections.
 
@@ -154,6 +196,6 @@ and enforces the GraphSAGE reproduction criterion on the available scores.
 Hashes record supplied file identity; they do not prove the supplier used the
 right pair order. That order remains part of the shared score-file contract.
 
-The final six-page team report and the main AA/GraphSAGE interpretation still
-depend on those inputs. Also retain role 3's documented limitations about
+The final six-page team report and conclusions across seeds still depend on
+those inputs. Also retain role 3's documented limitations about
 single-seed variance, patience changes and test evaluation during tuning.

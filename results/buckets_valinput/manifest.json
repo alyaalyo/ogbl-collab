@@ -18,6 +18,11 @@
       "status": "available"
     },
     {
+      "method": "sage_local_valinput",
+      "seeds": "0",
+      "status": "available"
+    },
+    {
       "method": "sage_valinput",
       "seeds": "0",
       "status": "missing scores (metrics only)"
@@ -39,10 +44,19 @@
     {
       "file": "cn_valinput_seed0_test_neg.npy",
       "sha256": "53e5bba192b0b54721a7ae4df643797f14c56e87251845390135cc2487c2ba01"
+    },
+    {
+      "file": "sage_local_valinput_seed0_test_pos.npy",
+      "sha256": "440621c596060b6144370ab13e5a39c60d4fc0f3c491b52b1e7a3bdf680b1b8b"
+    },
+    {
+      "file": "sage_local_valinput_seed0_test_neg.npy",
+      "sha256": "013660cd4ff303b0cd188cb1f3159fa5f002ec9458b12ff72b94ef2f86531629"
     }
   ],
   "detail_files": [
     "test_buckets.npz",
-    "aa_valinput_seed0__cn_valinput_seed0.npz"
+    "aa_valinput_seed0__cn_valinput_seed0.npz",
+    "aa_valinput_seed0__sage_local_valinput_seed0.npz"
   ]
 }

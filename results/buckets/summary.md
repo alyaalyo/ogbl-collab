@@ -18,21 +18,22 @@ An empty bucket is N/A. A single seed has no estimated standard deviation.
 | node2vec_e3 | 0 | missing scores (metrics only) |
 | node2vec_local | 0 | available |
 | sage | 0 | missing scores (metrics only) |
+| sage_local | 0 | available |
 
 ## Hits@50 by bucket
 
-| Partition | Bucket | Size | Share (%) | aa | cn | cn_aa | mlp_local | node2vec_local |
-|---|---|---:|---:|---:|---:|---:|---:|---:|
-| all | all | 46329 | 100.00 | 52.40 | 41.70 | 52.40 | 12.62 | 49.21 |
-| common_neighbors | 0 | 21061 | 45.46 | 0.00 | 0.00 | 0.00 | 2.40 | 7.16 |
-| common_neighbors | 1 | 5949 | 12.84 | 83.34 | 0.00 | 83.34 | 7.75 | 50.90 |
-| common_neighbors | 2-4 | 9466 | 20.43 | 100.00 | 100.00 | 100.00 | 15.81 | 89.26 |
-| common_neighbors | >=5 | 9853 | 21.27 | 100.00 | 100.00 | 100.00 | 34.34 | 99.58 |
-| min_degree | 0 | 0 | 0.00 | N/A | N/A | N/A | N/A | N/A |
-| min_degree | 1-5 | 17489 | 37.75 | 41.13 | 26.36 | 41.13 | 7.39 | 33.06 |
-| min_degree | >5 | 28840 | 62.25 | 59.23 | 51.00 | 59.23 | 15.79 | 59.00 |
-| pair_history | repeat | 16965 | 36.62 | 97.07 | 89.03 | 97.07 | 26.96 | 95.49 |
-| pair_history | new | 29364 | 63.38 | 26.59 | 14.35 | 26.59 | 4.34 | 22.47 |
+| Partition | Bucket | Size | Share (%) | aa | cn | cn_aa | mlp_local | node2vec_local | sage_local |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| all | all | 46329 | 100.00 | 52.40 | 41.70 | 52.40 | 12.62 | 49.21 | 46.91 |
+| common_neighbors | 0 | 21061 | 45.46 | 0.00 | 0.00 | 0.00 | 2.40 | 7.16 | 12.15 |
+| common_neighbors | 1 | 5949 | 12.84 | 83.34 | 0.00 | 83.34 | 7.75 | 50.90 | 43.22 |
+| common_neighbors | 2-4 | 9466 | 20.43 | 100.00 | 100.00 | 100.00 | 15.81 | 89.26 | 76.68 |
+| common_neighbors | >=5 | 9853 | 21.27 | 100.00 | 100.00 | 100.00 | 34.34 | 99.58 | 94.82 |
+| min_degree | 0 | 0 | 0.00 | N/A | N/A | N/A | N/A | N/A | N/A |
+| min_degree | 1-5 | 17489 | 37.75 | 41.13 | 26.36 | 41.13 | 7.39 | 33.06 | 34.14 |
+| min_degree | >5 | 28840 | 62.25 | 59.23 | 51.00 | 59.23 | 15.79 | 59.00 | 54.65 |
+| pair_history | repeat | 16965 | 36.62 | 97.07 | 89.03 | 97.07 | 26.96 | 95.49 | 91.58 |
+| pair_history | new | 29364 | 63.38 | 26.59 | 14.35 | 26.59 | 4.34 | 22.47 | 21.10 |
 
 ## Hit intersections (counts, per seed)
 
@@ -78,6 +79,16 @@ An empty bucket is N/A. A single seed has no estimated standard deviation.
 | aa seed0 | node2vec_local seed0 | min_degree | >5 | 15511 | 1572 | 1505 | 10252 |
 | aa seed0 | node2vec_local seed0 | pair_history | repeat | 15907 | 561 | 293 | 204 |
 | aa seed0 | node2vec_local seed0 | pair_history | new | 5001 | 2808 | 1596 | 19959 |
+| aa seed0 | sage_local seed0 | all | all | 18859 | 5418 | 2873 | 19179 |
+| aa seed0 | sage_local seed0 | common_neighbors | 0 | 0 | 0 | 2559 | 18502 |
+| aa seed0 | sage_local seed0 | common_neighbors | 1 | 2257 | 2701 | 314 | 677 |
+| aa seed0 | sage_local seed0 | common_neighbors | 2-4 | 7259 | 2207 | 0 | 0 |
+| aa seed0 | sage_local seed0 | common_neighbors | >=5 | 9343 | 510 | 0 | 0 |
+| aa seed0 | sage_local seed0 | min_degree | 0 | 0 | 0 | 0 | 0 |
+| aa seed0 | sage_local seed0 | min_degree | 1-5 | 5236 | 1958 | 734 | 9561 |
+| aa seed0 | sage_local seed0 | min_degree | >5 | 13623 | 3460 | 2139 | 9618 |
+| aa seed0 | sage_local seed0 | pair_history | repeat | 15102 | 1366 | 435 | 62 |
+| aa seed0 | sage_local seed0 | pair_history | new | 3757 | 4052 | 2438 | 19117 |
 
 Missing score files cannot be reconstructed from aggregate metrics. All results remain
 preliminary until the planned final seeds and cross-method inputs are available.
