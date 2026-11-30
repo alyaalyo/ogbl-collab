@@ -13,7 +13,7 @@ SAGE_PATIENCE ?= 50
 
 .PHONY: all env check midway midway-role1 role1-analysis buckets mlp node2vec-grid node2vec heuristics sage sage-probe sage-tune summary clean
 
-all: env check mlp node2vec-grid node2vec heuristics sage summary
+all: env check role1-analysis role2 sage summary buckets
 
 env:            ## pinned virtualenv (needs uv: https://docs.astral.sh/uv/)
 	uv venv --python 3.11 .venv
@@ -21,7 +21,17 @@ env:            ## pinned virtualenv (needs uv: https://docs.astral.sh/uv/)
 
 check:          ## fast toy-data tests of the shared code
 	$(RUN) collab.selftest
-	$(PY) -m unittest collab.test_heuristics collab.test_buckets collab.test_sage collab.test_resume collab.test_local_pipeline
+	$(PY) -m unittest collab.test_heuristics collab.test_buckets collab.test_sage collab.test_resume collab.test_local_pipeline collab.test_sage_local collab.test_role2
+
+.PHONY: role2 role2-tune role2-final
+role2:          ## role 2 CPU queue: validation-only selection, then 10 seeds from selected configurations
+	$(RUN) collab.role2
+
+role2-tune:     ## select MLP and node2vec configurations without scoring test
+	$(RUN) collab.role2 --stage tune
+
+role2-final:    ## train/export ten seeds from saved selections; refuses incomplete tuning
+	$(RUN) collab.role2 --stage final
 
 midway:         ## midway-check runs: features-only MLP + node2vec (p=q=1, 3 skip-gram epochs), seed 0
 	$(RUN) collab.mlp --seeds 0 --device $(DEVICE)

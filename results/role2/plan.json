@@ -1,0 +1,73 @@
+{
+  "plan": {
+    "version": 1,
+    "device": "cpu",
+    "threads": 2,
+    "seeds": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8,
+      9
+    ],
+    "mlp_lr": [
+      0.001,
+      0.01
+    ],
+    "mlp_dropout": [
+      0.0,
+      0.3
+    ],
+    "mlp_patience": [
+      20,
+      50
+    ],
+    "node2vec_epochs": [
+      1,
+      3,
+      5
+    ],
+    "node2vec_pq": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "node2vec_lr": [
+      0.001,
+      0.01
+    ],
+    "node2vec_dropout": 0.0,
+    "node2vec_patience": 20,
+    "epoch_budget_decoder_lr": 0.01,
+    "max_epochs": 400,
+    "hidden": 256,
+    "batch_size": 65536,
+    "eval_batch_size": 32768,
+    "dim": 128,
+    "walk_length": 40,
+    "context_size": 10,
+    "walks_per_node": 10,
+    "batch_nodes": 256,
+    "embedding_lr": 0.01,
+    "selection": "validation Hits@50; first candidate wins ties"
+  },
+  "environment": {
+    "torch": "2.5.1",
+    "numpy": "1.26.4",
+    "ogb": "1.3.6",
+    "torch-geometric": "2.6.1"
+  },
+  "inputs": {
+    "x": "6f333d73b071a13998c8b8dfd37618a936775eeed6c806001c44eb74b86d4b05",
+    "train": "e512c963659707122f3d058ffbc612999e35fd5a0812fa8da6cdbb95e83a352b",
+    "valid_pos": "93c4d425a4d4d1e98e92807180471955c581f2518656e42ecf746bbfa00dccf9",
+    "valid_neg": "a8d9a2abedd2300f2237566342f1993ac7ff24d80fa0e7e4e276ee1a0dfe8007",
+    "test_pos": "ceca91cc49c318d2477c1f5856b20d3e6a5b373720ef63ca5dd7dac4da619159",
+    "test_neg": "3e1d783dffdb0c5ffbe6a04c75c16c9f3bc42d73d67cf3b1e4a921f3e90bf11a"
+  }
+}

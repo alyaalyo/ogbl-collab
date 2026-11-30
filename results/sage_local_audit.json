@@ -1,0 +1,84 @@
+{
+  "models": {
+    "sage_local": {
+      "seed": 0,
+      "best_epoch": 323,
+      "epochs_run": 373,
+      "metrics": {
+        "valid": {
+          "hits@20": 0.45281605751947274,
+          "hits@50": 0.552759470075228,
+          "hits@100": 0.6046201983889222
+        },
+        "test": {
+          "hits@20": 0.3676530898573248,
+          "hits@50": 0.4690798419996115,
+          "hits@100": 0.5200846122299208
+        }
+      },
+      "reproduction_passed": true,
+      "aa_intersections": {
+        "both": 18859,
+        "left_only": 5418,
+        "right_only": 2873,
+        "neither": 19179
+      },
+      "scores": {
+        "valid_pos": {
+          "count": 60084,
+          "sha256": "2011a6065999cf453982ea980ac2e1f4a93ec55aa998027d2668e855d65dcc18"
+        },
+        "valid_neg": {
+          "count": 100000,
+          "sha256": "12e7714151602d7fc2d01514799c689973cfd2ef6155986eeaf3ec4c7f9521f8"
+        },
+        "test_pos": {
+          "count": 46329,
+          "sha256": "86110c6a09072b2ab94effa78285de8b704bf9ea1868059e08d64813e54247c8"
+        },
+        "test_neg": {
+          "count": 100000,
+          "sha256": "51c092981b8296ab058ce1897d61e5266645f728602ef61421bdb76307a912f7"
+        }
+      }
+    },
+    "sage_local_valinput": {
+      "seed": 0,
+      "best_epoch": 323,
+      "epochs_run": 373,
+      "metrics": {
+        "test": {
+          "hits@20": 0.4266442185240346,
+          "hits@50": 0.530402123939649,
+          "hits@100": 0.5992790692654709
+        }
+      },
+      "reproduction_passed": true,
+      "aa_intersections": {
+        "both": 22161,
+        "left_only": 7054,
+        "right_only": 2412,
+        "neither": 14702
+      },
+      "scores": {
+        "test_pos": {
+          "count": 46329,
+          "sha256": "440621c596060b6144370ab13e5a39c60d4fc0f3c491b52b1e7a3bdf680b1b8b"
+        },
+        "test_neg": {
+          "count": 100000,
+          "sha256": "013660cd4ff303b0cd188cb1f3159fa5f002ec9458b12ff72b94ef2f86531629"
+        }
+      }
+    }
+  },
+  "checks": [
+    "six finite float32 arrays with official split lengths",
+    "all saved scores exactly match inference from selected weights in official pair order",
+    "validation selection and patience-50 stopping agree with history",
+    "same weights used for baseline and test-only valinput",
+    "official evaluator metrics and both reproduction criteria pass",
+    "AA intersection indices exactly match score-derived hit masks",
+    "data and source hashes match; bucket totals and fixed cohorts pass full-data audit"
+  ]
+}

@@ -39,3 +39,13 @@ aa,0,node2vec_local,0,min_degree,1-5,17489,5397,1797,384,9911
 aa,0,node2vec_local,0,min_degree,>5,28840,15511,1572,1505,10252
 aa,0,node2vec_local,0,pair_history,repeat,16965,15907,561,293,204
 aa,0,node2vec_local,0,pair_history,new,29364,5001,2808,1596,19959
+aa,0,sage_local,0,all,all,46329,18859,5418,2873,19179
+aa,0,sage_local,0,common_neighbors,0,21061,0,0,2559,18502
+aa,0,sage_local,0,common_neighbors,1,5949,2257,2701,314,677
+aa,0,sage_local,0,common_neighbors,2-4,9466,7259,2207,0,0
+aa,0,sage_local,0,common_neighbors,>=5,9853,9343,510,0,0
+aa,0,sage_local,0,min_degree,0,0,0,0,0,0
+aa,0,sage_local,0,min_degree,1-5,17489,5236,1958,734,9561
+aa,0,sage_local,0,min_degree,>5,28840,13623,3460,2139,9618
+aa,0,sage_local,0,pair_history,repeat,16965,15102,1366,435,62
+aa,0,sage_local,0,pair_history,new,29364,3757,4052,2438,19117

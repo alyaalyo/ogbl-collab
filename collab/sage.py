@@ -131,8 +131,10 @@ def tune(data, args, device):
         args.lr = lr
         set_seed(0)
         enc, dec = _build(data, args)
+        cfg = _cfg(args, device, None, False)
+        cfg.score_test = False
         res = train_link_predictor(enc, dec, data.train_pos, data.num_nodes, data.eval_pairs,
-                                   _cfg(args, device, None, False), log=print)
+                                   cfg, log=print)
         print(f"lr={lr}: best epoch {res.best_epoch}  valid {res.valid}")
         append_result("sage_grid", {"method": "sage", "seed": 0, "device": _device_name(device),
                                     "hparams": {"lr": lr, "dropout": args.dropout, "hidden": args.hidden,
