@@ -1,0 +1,6 @@
+# Optional report-building tools, installed separately from the training environment.
+matplotlib==3.11.2
+Pillow==13.0.0
+pypdf==7.2.0
+pypdfium2==5.15.2
+numpy==1.26.4

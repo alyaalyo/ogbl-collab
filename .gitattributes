@@ -1,0 +1,4 @@
+# Preserve the official NeurIPS template byte-for-byte, including line endings.
+output/tex/neurips_2026.sty -text whitespace=-blank-at-eol
+# Matplotlib emits valid spaces inside SVG path attributes.
+output/figures/*.svg whitespace=-blank-at-eol

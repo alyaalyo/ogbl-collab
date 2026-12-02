@@ -114,6 +114,37 @@ permutation within a score array.
 See [role 1 analysis notes](docs/analysis-role1.md) for observed results and
 remaining inputs needed for the final team comparison.
 
+### Generate missing learned-model scores locally
+
+`python -m collab.local_pipeline` runs/resumes the fixed midway seed-0 MLP and
+node2vec configurations sequentially on CPU and rebuilds the bucket reports
+after each. New methods are named `mlp_local` and `node2vec_local`, preserving
+the team's existing results. The queue writes progress to `logs/`, resumes
+decoder and skip-gram checkpoints, and does no tuning or automatic publication.
+See [local training instructions](docs/local-training.md) for settings, logs,
+outputs and the CPU timing estimate. These are independent single-seed runs;
+they do not provide GraphSAGE scores or the final ten-seed comparison.
+
+For the missing GraphSAGE scores, `python -m collab.sage_local` runs/resumes an
+independent seed-0 CPU reproduction with sparse adjacency, per-epoch checkpoints
+and automatic bucket reports after the reproduction checks pass. See
+[local GraphSAGE instructions](docs/local-sage.md) for the fixed configuration,
+estimated runtime, artifacts and gate behavior.
+
+### Role 1 report and handoff
+
+The [editable NeurIPS-format LaTeX report](output/tex/team8_role1_report.tex) contains the
+available-score comparison, all bucket tables, AA/GraphSAGE disagreements and
+the test-only valinput experiment. It reports one local seed per learned model;
+the final ten-seed team study remains pending.
+
+See [handoff instructions](docs/role1-handoff.md) for Overleaf/local compilation,
+auditing scores, generating figures and packaging the evidence. Run
+`python -m collab.finalize_role1` after rebuilding both bucket reports, then
+`python reports/build_role1.py --bundle` with the optional report dependencies.
+These commands perform no training. The generated source is editable; preserve
+manual changes before regenerating it.
+
 ## Repository layout
 
 ```
