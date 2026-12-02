@@ -46,16 +46,22 @@ class Walker:
         self.deg = np.bincount(self.row, minlength=num_nodes)
         self.rowptr = np.concatenate([[0], np.cumsum(self.deg)])
         self.keys = self.row.astype(np.int64) * num_nodes + self.col   # sorted -> edge lookup
+        if not (math.isfinite(p) and math.isfinite(q) and p > 0 and q > 0):
+            raise ValueError("p and q must be finite and positive")
         self.p, self.q = p, q
         self.rng = rng or np.random.default_rng()
 
     def _uniform_neighbor(self, cur: np.ndarray) -> np.ndarray:
+        if not self.col.size:
+            return cur.copy()
         d = self.deg[cur]
         off = np.floor(self.rng.random(cur.size) * d).astype(np.int64)
         nxt = self.col[np.minimum(self.rowptr[cur] + off, self.col.size - 1)]
         return np.where(d > 0, nxt, cur)                # isolated author: stay in place
 
     def _has_edge(self, a: np.ndarray, b: np.ndarray) -> np.ndarray:
+        if not self.keys.size:
+            return np.zeros(a.shape, dtype=bool)
         k = a.astype(np.int64) * self.n + b
         order = np.argsort(k)                            # sorted queries: ~7x faster searchsorted
         i = np.empty_like(order)
@@ -66,6 +72,8 @@ class Walker:
     def walk(self, start: np.ndarray, length: int) -> np.ndarray:
         walks = np.empty((start.size, length), dtype=np.int64)
         walks[:, 0] = start
+        if length == 1:
+            return walks
         walks[:, 1] = self._uniform_neighbor(start)
         unbiased = self.p == 1 and self.q == 1
         max_prob = max(1 / self.p, 1.0, 1 / self.q)
@@ -191,15 +199,18 @@ def run(data, p, q, seed, args, device):
         torch.save(z, path)
 
     set_seed(seed)
+    name = args.method + ("_grid" if args.grid else "")
     cfg = TrainConfig(lr=args.lr, max_epochs=args.max_epochs, patience=args.patience,
-                      device=str(device), log_every=10,
-                      ckpt_path=str(CKPT_DIR / f"{args.method}_p{p}_q{q}_seed{seed}.pt"), resume=False)
+                      device=str(device), log_every=10, validation_only=args.grid,
+                      ckpt_path=str(CKPT_DIR / f"{name}_p{p}_q{q}_seed{seed}.pt"), resume=False)
     res = train_link_predictor(FrozenEncoder(z), LinkDecoder(z.size(1), 256, dropout=args.dropout),
                                data.train_pos, data.num_nodes, data.eval_pairs, cfg)
-    print(f"p={p} q={q} seed {seed}: best epoch {res.best_epoch}  valid {res.valid}  test {res.test}")
+    print(f"p={p} q={q} seed {seed}: best epoch {res.best_epoch}  valid {res.valid}")
+    if not args.grid:
+        print(f"test {res.test}")
     if not args.grid:  # grid runs only select (p, q); scores are saved for the chosen config
         save_scores(args.method, seed, res.scores)
-    append_result(args.method + ("_grid" if args.grid else ""), {
+    append_result(name, {
         "method": args.method, "seed": seed, "device": str(device),
         "hparams": {"p": p, "q": q, "dim": args.dim, "walk_length": args.walk_length,
                     "context_size": args.context_size, "walks_per_node": args.walks_per_node,
@@ -208,7 +219,7 @@ def run(data, p, q, seed, args, device):
         "embedding_seconds": None if emb_seconds is None else round(emb_seconds, 1),
         "best_epoch": res.best_epoch, "epochs_run": res.epochs_run,
         "seconds_per_epoch": round(res.seconds_per_epoch, 3),
-        "valid": res.valid, "test": res.test,
+        "valid": res.valid, **({"test": res.test} if not args.grid else {}),
     })
     return res
 
@@ -235,7 +246,7 @@ def main(argv=None):
     ap.add_argument("--method", default="node2vec")
     args = ap.parse_args(argv)
 
-    data = load_collab()
+    data = load_collab(include_test=not args.grid)
     device = get_device(args.device)
     configs = list(itertools.product([0.5, 1.0, 2.0], repeat=2)) if args.grid else [(args.p, args.q)]
     best = None

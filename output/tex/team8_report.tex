@@ -1,0 +1,332 @@
+\documentclass{article}
+\usepackage[preprint,nonatbib]{neurips_2026}
+\usepackage{booktabs,amsmath,hyperref}
+\hypersetup{hidelinks,pdftitle={Link Prediction Three Ways on ogbl-collab},pdfauthor={Team 8}}
+\title{Link Prediction Three Ways on \texttt{ogbl-collab}}
+\author{Alena Petrenko \And Irina Napalkova \And Ekaterina Salazkina}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+We compare neighborhood heuristics, frozen node2vec embeddings and a
+GraphSAGE encoder for predicting future co-authorship on the official
+\texttt{ogbl-collab} time split. In an exploratory topology-only
+comparison, Adamic--Adar reaches 52.40\% test Hits@50, versus 49.21\%
+for node2vec and 46.91\% for GraphSAGE. GraphSAGE finds 2,873 positives
+missed by Adamic--Adar, including 2,559 with zero common neighbors.
+Using official paper counts in a deterministic Adamic--Adar variant
+increases Hits@50 by 0.60 percentage points. A reproducible pipeline
+locks configurations by validation performance before final testing.
+Its ten-seed learned-model sweep is pending, so these learned results
+are exploratory single-seed measurements.
+\end{abstract}
+
+\section{Introduction}
+
+Given a network of collaborators at the end of 2017, can a model
+identify the pairs that will publish together in 2019? Shared co-authors
+offer an intuitive signal. Learned predictors can draw on random walks
+or combine graph structure with author attributes. We ask how the
+methods differ across pairs with different structural evidence, and which
+pairs GraphSAGE detects that Adamic--Adar misses.
+
+The Open Graph Benchmark (OGB) \texttt{ogbl-collab} dataset
+\cite{hu2020} contains 235,868 authors and 1,285,465 collaboration
+records. It supplies a 128-dimensional text vector per author.
+Each collaboration record has a year and a paper count.
+Table~\ref{tab:splits} shows the official chronological split.
+A positive in 2019 may represent either a first-time or repeat collaboration.
+
+\begin{table}[h]
+\centering
+\caption{Official split sizes and use. Evaluation uses the fixed OGB negatives.}
+\label{tab:splits}
+\begin{tabular}{lrrl}
+\toprule
+Year & Positive records & Negatives & Role \\
+\midrule
+Through 2017 & 1,179,052 & Sampled in training & Fit models and build graph \\
+2018 & 60,084 & 100,000 & Model selection \\
+2019 & 46,329 & 100,000 & Test \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Graph inputs.}
+The loader preserves the official edge, year and paper-count tensors.
+The \emph{topology-only ablation} drops year and count after the cutoff
+and uses a binary undirected adjacency with 967,632 training pairs.
+The secondary test uses the same fixed evaluation pairs with the 2018
+positive edges added to the input graph, expanding it to 999,644 unique
+pairs. The weighted heuristic sensitivity check sums official paper counts
+for each pair within the permitted years. It measures the effect of replacing
+weighted edges with binary ones for the two heuristics.
+
+\clearpage
+\section{Methodology}
+
+\paragraph{Neighborhood heuristics.}
+Common neighbors (CN) scores the number of shared neighbors. Adamic--Adar
+(AA) sums $1/\log d(w)$ over shared neighbors $w$, where $d(w)$ denotes
+training degree \cite{adamic2003}. CN+AA ranks pairs lexicographically
+by CN and then AA. Sparse row products score queried pairs without
+forming a dense all-pairs matrix. In the weighted sensitivity check, let
+$W$ contain the summed paper counts and $s_w=\sum_j W_{wj}$. Weighted CN
+sums $W_{uw}W_{vw}$ and weighted AA sums $W_{uw}W_{vw}/\log s_w$
+over shared neighbors with $s_w>1$. Terms with $s_w\leq 1$ receive zero AA
+weight.
+
+\paragraph{Learned models.}
+The features-only MLP takes the elementwise product of supplied text vectors.
+node2vec uses ten biased random walks of length 40 per node per skip-gram
+epoch and context size 10 \cite{grover2016}.
+It learns one 128-dimensional embedding per author and freezes that table
+during link training. GraphSAGE starts with the supplied text features
+and applies three mean-aggregation layers with 256 hidden units
+\cite{hamilton2017}. It trains end-to-end. Its validation-as-input score
+comes from swapping the adjacency at inference time with fixed weights.
+
+All learned models use a three-layer link decoder with two
+256-unit hidden layers and ReLU, applied to $z_u\odot z_v$. It is
+optimized by Adam with binary cross-entropy against an equal number of
+random training pairs. The sampler draws endpoints uniformly and independently.
+The comparison is at the system level because node2vec and GraphSAGE
+differ in representation mechanism and access to text. The text-only
+MLP supplies a separate baseline for the predictive value of those features.
+
+\paragraph{Metric and cohorts.}
+For each method and split, let $t_K$ be the $K$th largest score among
+the 100,000 fixed OGB negatives. Hits@$K$ is the share of positives with
+score strictly above $t_K$. We use Hits@50 for selection and report
+Hits@20 and Hits@100 as sensitivity checks. We retain each method's global
+$t_{50}$ for every cohort and label pairs using the training graph only.
+The partitions are common-neighbor count, lower endpoint degree, and
+whether a pair has previously collaborated. The overlap uses the
+same ordered positive pairs for AA and GraphSAGE.
+
+\paragraph{Validation-locked design.}
+Each learned method gets nine candidate configurations at seed 0,
+a 400-epoch supervised cap and patience choices of 15, 30 and 60
+validation evaluations. The MLP and GraphSAGE cross three learning
+rates with the patience values. node2vec covers all nine $(p,q)$ pairs
+from $\{0.5,1,2\}^2$, pairing each value of $p$ and each value of $q$
+once with each patience and skip-gram budget (2, 3 or 4 epochs).
+Each patience is also paired once with each skip-gram budget.
+Candidate order breaks ties in validation
+Hits@50, and the earliest maximum selects the checkpoint. Tuning loads
+2018 evaluation pairs. The runner writes all selected configurations to
+a manifest before it loads 2019 evaluation pairs. It fits new models for
+seeds 0 through 9 and scores the selected checkpoints. The tuning budget
+counts candidate configurations, with runtime depending on the model.
+
+\clearpage
+\section{Results}
+
+The learned numbers in Table~\ref{tab:overall} are from existing local
+seed-0 runs with saved per-pair scores. Earlier GraphSAGE reproduction
+changed patience after viewing a test result. The seed-0 numbers and
+their score analyses therefore support exploratory observations. The
+deterministic rows use fixed scoring rules. AA leads the binary
+comparison at Hits@50. CN ties at the cutoff penalize pairs that have
+exactly one shared neighbor. The AA tie-break recovers the same number
+of test hits as AA at that cutoff.
+
+\begin{table}[h]
+\centering
+\caption{Overall Hits@$K$ (\%). Learned rows are exploratory, seed 0.
+Weighted heuristics use official paper counts.}
+\label{tab:overall}
+\begin{tabular}{lrrrr}
+\toprule
+Method & Val @50 & Test @20 & Test @50 & Test @100 \\
+\midrule
+Common neighbors & 52.36 & 41.70 & 41.70 & 54.54 \\
+Adamic--Adar & 63.01 & 44.64 & 52.40 & 54.54 \\
+CN + AA & 63.01 & 44.65 & 52.40 & 54.54 \\
+Features-only MLP & 16.67 & 6.00 & 12.62 & 20.60 \\
+node2vec & 59.15 & 36.23 & 49.21 & 54.20 \\
+GraphSAGE & 55.28 & 36.77 & 46.91 & 52.01 \\
+\midrule
+Weighted CN & 60.36 & 38.97 & 50.06 & 54.54 \\
+Weighted AA & 63.49 & 45.32 & 53.00 & 54.54 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Cohorts.}
+AA reaches 83.34\% Hits@50 on one-neighbor pairs and 100\% on pairs
+with two or more common neighbors. Of the 5,418 AA-only hits, 2,701
+have one common neighbor. GraphSAGE reaches 12.15\% on the 21,061
+positives with zero common neighbors. This bucket accounts for 89.1\%
+of its 2,873 hits missed by AA. Of the 29,364 new pairs, AA and GraphSAGE
+uniquely hit 4,052 and 2,438 respectively.
+Table~\ref{tab:overlap} reports the complete partition by neighbor count.
+
+\begin{table}[h]
+\centering
+\caption{Pair-level overlap on the training graph, comparing binary AA
+with the exploratory GraphSAGE seed. Each row partitions the listed positives.}
+\label{tab:overlap}
+\begin{tabular}{lrrrrr}
+\toprule
+Common neighbors & Positives & Both hit & AA only & SAGE only & Neither \\
+\midrule
+0 & 21,061 & 0 & 0 & 2,559 & 18,502 \\
+1 & 5,949 & 2,257 & 2,701 & 314 & 677 \\
+2--4 & 9,466 & 7,259 & 2,207 & 0 & 0 \\
+5 or more & 9,853 & 9,343 & 510 & 0 & 0 \\
+\midrule
+All & 46,329 & 18,859 & 5,418 & 2,873 & 19,179 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Using the 2018 graph at inference.}
+Binary CN and AA reach 52.82\% and 63.06\% test Hits@50 with 2018 edges
+added. The existing GraphSAGE checkpoint reaches 53.04\%, up from 46.91\%.
+This setting also improves weighted AA to 64.35\%. The methods score the
+same 2019 pairs under a newer input snapshot. The bucket definitions retain
+the training-only snapshot so the compared cohorts stay fixed.
+
+\clearpage
+\section{Discussion}
+
+AA gives the best overall Hits@50 in the exploratory binary comparison and
+covers almost every repeat pair. Its two-hop score requires a shared
+neighbor. GraphSAGE can score pairs through their attributes and through each
+endpoint's own neighborhood. Its 2,559 hits in the zero-neighbor bucket
+show the practical scope of that extra signal in this run. The comparison
+cannot isolate whether individual GraphSAGE successes come from text or from
+aggregation. Conversely, GraphSAGE misses 2,701 one-neighbor pairs that AA
+hits. This gives a specific failure mode to check across seeds.
+
+Weighted CN gains 8.36 points at Hits@50, while its Hits@20 falls by
+2.73 points. Changing the edge values changes positive scores and the
+negative cutoff together. Weighted AA gains 0.60 points at Hits@50
+and reaches the same Hits@100 as binary AA. These are descriptive
+results for the chosen weight transform and the official pools. The
+effect of weighting learned aggregation or walks remains open.
+
+The historical T4 GraphSAGE run achieved 48.13\% test Hits@50 and
+54.69\% with validation edges, within two points of the OGB references
+(48.10\% and 54.63\%) \cite{ogb}. Its measured epoch time was 7.1 seconds.
+The separately reproduced local CPU run also falls within the two-point
+bands. These checks show that the implementation can approach the reference
+under exploratory settings. The local run took 102.9 seconds per epoch,
+which makes the full validation and seed budgets expensive on CPU.
+
+\paragraph{Limits.}
+We take the author features as supplied and did not independently verify
+the temporal cutoff of their underlying text. OGB negatives are random
+pairs, so this metric may tell us less about ranking difficult plausible
+collaborators. No test positive has an endpoint of training degree zero,
+leaving cold-start performance unmeasured. The public 2019 pool was already
+explored. The fresh evaluation uses new fits with choices driven by 2018.
+Until that sweep finishes, variation across seeds and stability of the
+cohort differences remain unknown.
+
+\section{Conclusion}
+
+AA is a strong baseline for repeat collaborations and pairs with shared
+neighbors. On the available exploratory seed, GraphSAGE finds thousands of
+positives outside AA's hit set, mostly among pairs with zero common
+neighbors. The weighted comparison shows that preserving collaboration
+counts can also change the ranking, especially for CN. Confirmation
+requires the locked ten-seed experiment and its per-seed overlap reports.
+
+\clearpage
+\begin{thebibliography}{9}
+\bibitem{hu2020}
+W. Hu, M. Fey, M. Zitnik, Y. Dong, H. Ren, B. Liu, M. Catasta, and J. Leskovec.
+Open Graph Benchmark: Datasets for Machine Learning on Graphs.
+In \emph{NeurIPS}, 2020.
+\href{https://arxiv.org/abs/2005.00687}{arXiv:2005.00687}.
+
+\bibitem{adamic2003}
+L. A. Adamic and E. Adar.
+Friends and neighbors on the Web.
+\emph{Social Networks}, 25(3):211--230, 2003.
+\href{https://doi.org/10.1016/S0378-8733(03)00009-1}{DOI}.
+
+\bibitem{grover2016}
+A. Grover and J. Leskovec.
+node2vec: Scalable Feature Learning for Networks.
+In \emph{KDD}, pp. 855--864, 2016.
+\href{https://doi.org/10.1145/2939672.2939754}{DOI}.
+
+\bibitem{hamilton2017}
+W. L. Hamilton, R. Ying, and J. Leskovec.
+Inductive Representation Learning on Large Graphs.
+In \emph{NeurIPS}, 2017.
+\href{https://arxiv.org/abs/1706.02216}{arXiv:1706.02216}.
+
+\bibitem{ogb}
+Open Graph Benchmark.
+\emph{Leaderboards for Link Property Prediction}.
+\url{https://ogb.stanford.edu/docs/leader_linkprop/}.
+\end{thebibliography}
+
+\paragraph{Course materials.}
+Team 8 project proposal, 12 November 2026 midway check, and role allocation.
+The experiment follows the official OGB split and the course TA's feedback
+on temporal metadata, system-level comparisons, and validation selection.
+
+\clearpage
+\appendix
+\section{Reproducibility and additional cohorts}
+
+\paragraph{One-command experiment.}
+Run \texttt{make final DEVICE=cuda} from the repository root on Linux
+with a supported NVIDIA GPU, GNU Make and \texttt{uv}. The command
+creates a Python 3.11.14 virtual environment from pinned dependencies,
+runs the tests and starts the experiment. \texttt{DEVICE=cpu} uses the
+same protocol on CPU. Keep the run directory to resume from checkpoints.
+Dataset download is needed on first use unless the OGB data are already
+cached locally. Device and kernel differences can change individual scores.
+
+\paragraph{Audit outputs.}
+The plan records hashes of source files and selection data, configuration
+grids and the execution device. The selection manifest contains each
+validation trial and chosen configuration. The final output includes scores
+in official split order, per-seed Hits@$K$, sample standard deviations
+across seeds, bucket membership, and four disjoint overlap counts.
+The exploratory score audit and deterministic paper-count sensitivity are
+recorded in the repository.
+
+\begin{table}[h]
+\centering
+\caption{Exploratory test Hits@50 (\%) by degree and pair history.
+Scores use method-specific global cutoffs. The empty degree-zero cohort is N/A.}
+\begin{tabular}{lrrrrr}
+\toprule
+Cohort & Positives & Text MLP & node2vec & GraphSAGE & AA \\
+\midrule
+Minimum degree 0 & 0 & N/A & N/A & N/A & N/A \\
+Minimum degree 1--5 & 17,489 & 7.39 & 33.06 & 34.14 & 41.13 \\
+Minimum degree $>5$ & 28,840 & 15.79 & 59.00 & 54.65 & 59.23 \\
+Repeat pair & 16,965 & 26.96 & 95.49 & 91.58 & 97.07 \\
+New pair & 29,364 & 4.34 & 22.47 & 21.10 & 26.59 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Configuration grid.}
+The MLP learning rates are $0.003$, $0.01$ and $0.03$. The GraphSAGE
+rates are $0.0003$, $0.001$ and $0.003$. GraphSAGE clips the
+encoder and decoder gradient norms at 1. node2vec uses a fixed decoder
+and skip-gram learning rate of $0.01$, with the nine candidate pairs
+and the balanced patience and skip-gram budgets described in the methodology.
+A supervised step uses up to 65,536 positives plus as many negatives.
+Dropout is fixed to zero. Test scores are recorded for the train-only
+graph, with an additional graph swap for GraphSAGE and a recomputed
+heuristic score on train plus 2018.
+
+\paragraph{Evidence available at writing.}
+The archived learned aggregate and pair-level analyses have one
+score-producing local seed per model. The tables and audit hashes are in
+the repository. The raw arrays for those local runs are absent from this
+checkout. The weighted checks are deterministic
+comparisons computed on the official data. The locked validation sweep
+and fresh final test remain pending, so no standard deviation or
+final configuration is reported here.
+\end{document}

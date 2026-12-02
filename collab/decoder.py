@@ -2,7 +2,7 @@
 
 Every learned method is  s(u, v) = MLP(z_u * z_v)  trained with BCE on the
 training edges against the same number of uniformly sampled node pairs. The
-methods differ ONLY in the encoder that produces z:
+encoders use different representations and may access different inputs:
 
     features-only MLP  -> FrozenEncoder(x)            (no graph)
     node2vec           -> FrozenEncoder(node2vec_z)   (vectors stay frozen)
@@ -95,6 +95,7 @@ class TrainConfig:
     ckpt_every: int = 10            # epochs
     resume: bool = True
     log_every: int = 1
+    validation_only: bool = False  # omit test scoring for tuning
     grad_clip: Optional[float] = None  # max grad norm, encoder and decoder clipped separately; None = off
 
 
@@ -156,7 +157,7 @@ def train_link_predictor(
 
     ckpt = Path(cfg.ckpt_path) if cfg.ckpt_path else None
     if ckpt and cfg.resume and ckpt.exists():
-        st = torch.load(ckpt, map_location=device, weights_only=False)
+        st = torch.load(ckpt, map_location="cpu", weights_only=False)
         encoder.load_state_dict(st["encoder"]); decoder.load_state_dict(st["decoder"])
         opt.load_state_dict(st["opt"])
         start_epoch, best_val, best_epoch = st["epoch"] + 1, st["best_val"], st["best_epoch"]
@@ -211,14 +212,16 @@ def train_link_predictor(
             log(f"epoch {epoch:4d}  loss {rec['loss']:.4f}  {t.seconds:6.2f}s  "
                 f"val@50 {v.get('hits@50', float('nan')):.4f}  best {best_val:.4f}@{best_epoch}")
 
-        if ckpt and epoch % cfg.ckpt_every == 0:
+        if ckpt and (epoch % cfg.ckpt_every == 0 or epoch == end_epoch or bad_evals >= cfg.patience):
             ckpt.parent.mkdir(parents=True, exist_ok=True)
+            pending = ckpt.with_suffix(".tmp")
             torch.save({"epoch": epoch, "encoder": encoder.state_dict(), "decoder": decoder.state_dict(),
                         "opt": opt.state_dict(), "best_val": best_val, "best_epoch": best_epoch,
                         "bad_evals": bad_evals, "best_state": best_state, "history": history,
                         "train_seconds": train_seconds, "rng_cpu": torch.get_rng_state(),
                         "rng_cuda": torch.cuda.get_rng_state_all() if torch.cuda.is_available() else None},
-                       ckpt)
+                       pending)
+            pending.replace(ckpt)
         if bad_evals >= cfg.patience:
             log(f"early stop at epoch {epoch} (no val gain for {cfg.patience} evals)")
             break
@@ -227,8 +230,9 @@ def train_link_predictor(
     if best_state["encoder"] is not None:
         encoder.load_state_dict(best_state["encoder"])
     decoder.load_state_dict(best_state["decoder"])
-    scores = _score_splits(encoder, decoder, eval_pairs, tuple(eval_pairs), cfg.eval_batch_size)
+    splits = ("valid_pos", "valid_neg") if cfg.validation_only else tuple(eval_pairs)
+    scores = _score_splits(encoder, decoder, eval_pairs, splits, cfg.eval_batch_size)
     metrics = evaluate_scores(scores)
-    return RunResult(best_epoch=best_epoch, valid=metrics["valid"], test=metrics["test"], scores=scores,
+    return RunResult(best_epoch=best_epoch, valid=metrics["valid"], test=metrics.get("test", {}), scores=scores,
                      epochs_run=epoch, seconds_per_epoch=train_seconds / max(epoch, 1),
                      total_seconds=train_seconds, history=history, config=asdict(cfg))

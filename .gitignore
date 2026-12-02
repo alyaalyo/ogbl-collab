@@ -15,3 +15,5 @@ output/tex/*.log
 output/tex/*.out
 output/tex/*.pdf
 output/tex/*.synctex.gz
+
+runs/

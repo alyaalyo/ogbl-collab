@@ -193,6 +193,8 @@ def main(argv=None):
     parser.add_argument("--output_dir", type=Path)
     parser.add_argument("--methods", nargs="+")
     parser.add_argument("--valinput", action="store_true")
+    parser.add_argument("--report-any-sage-score", action="store_true",
+                        help="report the locked comparison even if it misses the OGB reference band")
     args = parser.parse_args(argv)
     suffix = "_valinput" if args.valinput else ""
     output = args.output_dir or args.results_dir / ("buckets" + suffix)
@@ -223,7 +225,7 @@ def main(argv=None):
             status.append(dict(method=method, seeds=str(seed), status="available"))
             sources.extend({"file": path.name, "sha256": hashlib.sha256(path.read_bytes()).hexdigest()} for path in paths)
         values = [hit.mean() for (m, _), (hit, _) in loaded.items() if m == method]
-        if values:
+        if values and not args.report_any_sage_score:
             check_sage_reproduction(method, values)
     if not loaded:
         raise ValueError("No complete test-score runs are available")

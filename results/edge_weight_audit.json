@@ -1,0 +1,213 @@
+{
+  "protocol": "Deterministic edge-weight sensitivity on official OGB splits",
+  "weighted": "Sum official paper counts for each undirected pair in allowed years",
+  "units": "Hits@K fractions, timing excluded",
+  "runs": {
+    "aa": {
+      "edge_values": "binary projection",
+      "graph": {
+        "num_nodes": 235868,
+        "unique_train_edges": 967632,
+        "input_edges": 967632,
+        "isolated_nodes": 0,
+        "input": "train_only"
+      },
+      "valid": {
+        "hits@20": 0.5548398908195193,
+        "hits@50": 0.6300512615671393,
+        "hits@100": 0.6488915518274416
+      },
+      "test": {
+        "hits@20": 0.44643743659478946,
+        "hits@50": 0.5240130371905286,
+        "hits@100": 0.5454035269485635
+      },
+      "score_sha256": {
+        "test_neg": "e7223ae51271623edc8f1744845f87d8a74161bef34e16552cfd7abc2ed2993e",
+        "test_pos": "0de19cf2c88bc42b39635328bf0c9e78f140b30aa0f44b1f684ed0201aa7a026",
+        "valid_neg": "1f11a96dea6c568d2029cafb81f788452ed4a868e2e8ff0387baaae3aeaaa354",
+        "valid_pos": "a3741c79eee054789a8b7d9a9c8a9a28bea99104b5a49059db8ed291f13c6a20"
+      }
+    },
+    "aa_valinput": {
+      "edge_values": "binary projection",
+      "graph": {
+        "num_nodes": 235868,
+        "unique_train_edges": 967632,
+        "input_edges": 999644,
+        "isolated_nodes": 0,
+        "input": "train_plus_valid"
+      },
+      "test": {
+        "hits@20": 0.5605991927302554,
+        "hits@50": 0.6305985451876794,
+        "hits@100": 0.6560253836689762
+      },
+      "score_sha256": {
+        "test_neg": "de01d0212e3d77baf4b58a6d35574ec6a1f4516fc06394950aa2c6ef8cfc40e8",
+        "test_pos": "20ced02ff2aebeb1ec68d9a1d4c1844d822f43330785b21820429b746fd71924"
+      }
+    },
+    "aa_weighted": {
+      "edge_values": "sum of official paper counts",
+      "graph": {
+        "num_nodes": 235868,
+        "unique_train_edges": 967632,
+        "input_edges": 967632,
+        "isolated_nodes": 0,
+        "input": "train_only"
+      },
+      "valid": {
+        "hits@20": 0.5541408694494374,
+        "hits@50": 0.6349444111577125,
+        "hits@100": 0.6488915518274416
+      },
+      "test": {
+        "hits@20": 0.4532366336419953,
+        "hits@50": 0.5300135983940945,
+        "hits@100": 0.5454035269485635
+      },
+      "score_sha256": {
+        "test_neg": "3f6b4161f60baecea26333fe1bf779052bcb639daa54e4842beac4155871e1b4",
+        "test_pos": "ed99e617598704909128f7ebdd732b848f311fd9ed38d1474d7b3a9040cd0c6a",
+        "valid_neg": "89b388269d6b211f8db7232c43f13b57052664284bf9b8a669feada16751ab75",
+        "valid_pos": "aa512dfe7a8c38cefe8738e3f68ccbce32f05b7b889e8197d65b20c1bd358c5d"
+      }
+    },
+    "aa_weighted_valinput": {
+      "edge_values": "sum of official paper counts",
+      "graph": {
+        "num_nodes": 235868,
+        "unique_train_edges": 967632,
+        "input_edges": 999644,
+        "isolated_nodes": 0,
+        "input": "train_plus_valid"
+      },
+      "test": {
+        "hits@20": 0.5677005763128926,
+        "hits@50": 0.6434630576960435,
+        "hits@100": 0.6560253836689762
+      },
+      "score_sha256": {
+        "test_neg": "3881dbf5c8baedac38842443b90b22bf12d6283987d52dd32b1e782473985774",
+        "test_pos": "1113222d22f520175bc7c90ff187277446cbdd8d1b003c3383c80dd5e6726fa8"
+      }
+    },
+    "cn": {
+      "edge_values": "binary projection",
+      "graph": {
+        "num_nodes": 235868,
+        "unique_train_edges": 967632,
+        "input_edges": 967632,
+        "isolated_nodes": 0,
+        "input": "train_only"
+      },
+      "valid": {
+        "hits@20": 0.5236335796551495,
+        "hits@50": 0.5236335796551495,
+        "hits@100": 0.6488915518274416
+      },
+      "test": {
+        "hits@20": 0.41699583414276153,
+        "hits@50": 0.41699583414276153,
+        "hits@100": 0.5454035269485635
+      },
+      "score_sha256": {
+        "test_neg": "b0f8bc32df996bd52a6077313a3c0edeb54683a5b0f2cf0f522b5340bfc10b98",
+        "test_pos": "b59ac29423f777073bed00dce35886f0ce25dd20ccb3931670ff98b84b4ff6d5",
+        "valid_neg": "eff26b26ca473c57c290fb6040d026b44823959fb26e34c399c93c24521a305e",
+        "valid_pos": "af16115fb01ea84ae7d3971a092c7ce2c1a25071980645970dc07b18ae2caea2"
+      }
+    },
+    "cn_aa": {
+      "edge_values": "binary projection",
+      "graph": {
+        "num_nodes": 235868,
+        "unique_train_edges": 967632,
+        "input_edges": 967632,
+        "isolated_nodes": 0,
+        "input": "train_only"
+      },
+      "valid": {
+        "hits@20": 0.5549064642833367,
+        "hits@50": 0.6300512615671393,
+        "hits@100": 0.6488915518274416
+      },
+      "test": {
+        "hits@20": 0.4464806060998511,
+        "hits@50": 0.5240130371905286,
+        "hits@100": 0.5454035269485635
+      },
+      "score_sha256": {
+        "test_neg": "0e73a5c9f754a423ad113dbf90c19eed4dbdda80182cbcf95f671abf729c9994",
+        "test_pos": "6cf9f01b3810b8abdc8ba6b6936db739e68133750178402b87d6fe9c82caf74b",
+        "valid_neg": "b72cc2c71ae55b60217f0470e3e090ffd4fd7572946638b73bb0d79c0840c497",
+        "valid_pos": "e4f9fea20ade30d4f4c102d70c818b1ffd65ce6d5880e5ad04f1586b68c0da8f"
+      }
+    },
+    "cn_valinput": {
+      "edge_values": "binary projection",
+      "graph": {
+        "num_nodes": 235868,
+        "unique_train_edges": 967632,
+        "input_edges": 999644,
+        "isolated_nodes": 0,
+        "input": "train_plus_valid"
+      },
+      "test": {
+        "hits@20": 0.528222063934037,
+        "hits@50": 0.528222063934037,
+        "hits@100": 0.6560253836689762
+      },
+      "score_sha256": {
+        "test_neg": "53e5bba192b0b54721a7ae4df643797f14c56e87251845390135cc2487c2ba01",
+        "test_pos": "b9502ada19d4b5ae580773d497b7e933f44e41bf5f7e577ac5063a11cf72802b"
+      }
+    },
+    "cn_weighted": {
+      "edge_values": "sum of official paper counts",
+      "graph": {
+        "num_nodes": 235868,
+        "unique_train_edges": 967632,
+        "input_edges": 967632,
+        "isolated_nodes": 0,
+        "input": "train_only"
+      },
+      "valid": {
+        "hits@20": 0.48245789228413555,
+        "hits@50": 0.6036215964316624,
+        "hits@100": 0.6488915518274416
+      },
+      "test": {
+        "hits@20": 0.3897127069438149,
+        "hits@50": 0.5005719959420665,
+        "hits@100": 0.5454035269485635
+      },
+      "score_sha256": {
+        "test_neg": "aaf13c102ef952f57ac62425f2cd2bb83b2fdbf1e4a56419af97fff3e4fd1c30",
+        "test_pos": "be6e1bf3e58466627470d35f8c93d02fe4edf60c88078c1ea733cddf3f939355",
+        "valid_neg": "1eee9850e03bac6c0f4495ecfa03aa34173917ee2aaa2b6f0a41be97da841d71",
+        "valid_pos": "ed2ebf0433f858db23cf25b6c1b30606eb8ddced8eaea7b2bc9f67227cb80ce8"
+      }
+    },
+    "cn_weighted_valinput": {
+      "edge_values": "sum of official paper counts",
+      "graph": {
+        "num_nodes": 235868,
+        "unique_train_edges": 967632,
+        "input_edges": 999644,
+        "isolated_nodes": 0,
+        "input": "train_plus_valid"
+      },
+      "test": {
+        "hits@20": 0.5165015433098059,
+        "hits@50": 0.6187916855533251,
+        "hits@100": 0.6560253836689762
+      },
+      "score_sha256": {
+        "test_neg": "df5e68a3e09f7a875417d85a760b2c40020afc93221bacccd8c49ddb1803c4f5",
+        "test_pos": "fa48f4bc7a536b0f73d3807dadb557278eaa8207ac664ecdc1a88a648091c5a2"
+      }
+    }
+  }
+}

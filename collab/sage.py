@@ -77,10 +77,11 @@ def _build(data, args):
     return enc, dec
 
 
-def _cfg(args, device, ckpt_path, resume, max_epochs=None):
+def _cfg(args, device, ckpt_path, resume, max_epochs=None, *, validation_only=False):
     return TrainConfig(lr=args.lr, batch_size=args.batch_size,
                        max_epochs=max_epochs or args.max_epochs, patience=args.patience,
                        device=str(device), ckpt_path=ckpt_path, resume=resume, log_every=args.log_every,
+                       validation_only=validation_only,
                        grad_clip=args.grad_clip or None)
 
 
@@ -107,10 +108,10 @@ def probe(data, args, device):
     n_epochs = 3
     t0 = time.perf_counter()
     res = train_link_predictor(enc, dec, data.train_pos, data.num_nodes, data.eval_pairs,
-                               _cfg(args, device, None, False, n_epochs), log=print)
+                               _cfg(args, device, None, False, n_epochs, validation_only=True), log=print)
     wall = time.perf_counter() - t0
     train_epoch = res.seconds_per_epoch
-    # wall includes the per-epoch validation pass and the final scoring of all splits
+    # wall includes the per-epoch validation pass and final validation scoring
     wall_epoch = wall / n_epochs
     full = wall_epoch * args.max_epochs / 3600
     out = {"device": _device_name(device), "epochs": n_epochs, "train_s_per_epoch": round(train_epoch, 2),
@@ -132,7 +133,7 @@ def tune(data, args, device):
         set_seed(0)
         enc, dec = _build(data, args)
         res = train_link_predictor(enc, dec, data.train_pos, data.num_nodes, data.eval_pairs,
-                                   _cfg(args, device, None, False), log=print)
+                                   _cfg(args, device, None, False, validation_only=True), log=print)
         print(f"lr={lr}: best epoch {res.best_epoch}  valid {res.valid}")
         append_result("sage_grid", {"method": "sage", "seed": 0, "device": _device_name(device),
                                     "hparams": {"lr": lr, "dropout": args.dropout, "hidden": args.hidden,
@@ -213,7 +214,7 @@ def main(argv=None):
     ap.add_argument("--force", action="store_true", help="rerun seeds already in results/{method}.jsonl")
     args = ap.parse_args(argv)
 
-    data = load_collab()
+    data = load_collab(include_test=not (args.probe or args.tune))
     device = get_device(args.device)
     if args.probe:
         return probe(data, args, device)

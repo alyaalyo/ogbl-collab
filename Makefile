@@ -3,6 +3,11 @@ PY      ?= .venv/bin/python
 REPORT_PY ?= $(PY)
 RUN      = PYTHONWARNINGS=ignore $(PY) -u -m
 SEEDS   ?= 0-9
+FINAL_DIR ?= runs/final
+THREADS ?= 2
+SKIP_ENV ?= 0
+TECTONIC ?= tectonic
+FINAL_ENV = COLLAB_CKPT="$(abspath $(FINAL_DIR))/checkpoints" COLLAB_SCORES="$(abspath $(FINAL_DIR))/scores" COLLAB_RESULTS="$(abspath $(FINAL_DIR))/results"
 DEVICE  ?= auto
 # node2vec (p, q) picked by `make node2vec-grid` on validation Hits@50
 N2V_P   ?= 1
@@ -14,15 +19,30 @@ SAGE_PATIENCE ?= 50
 
 .PHONY: all env check midway midway-role1 role1-analysis role1-report buckets mlp node2vec-grid node2vec heuristics sage sage-probe sage-tune summary clean
 
-all: env check mlp node2vec-grid node2vec heuristics sage summary
+all: final
+
+.PHONY: final final-tune report
+ifeq ($(SKIP_ENV),0)
+final: env
+endif
+final:
+	$(MAKE) check
+	$(FINAL_ENV) $(RUN) collab.final_experiment --device $(DEVICE) --threads $(THREADS)
+
+report:
+	cd output/tex && $(TECTONIC) team8_report.tex
+
+TUNE_METHOD ?= all
+final-tune:
+	$(FINAL_ENV) $(RUN) collab.final_experiment --device $(DEVICE) --threads $(THREADS) --tune-only $(TUNE_METHOD)
 
 env:            ## pinned virtualenv (needs uv: https://docs.astral.sh/uv/)
-	uv venv --python 3.11 .venv
-	uv pip install --python $(PY) -r requirements-lock.txt
+	uv venv --allow-existing --python "$$(cat .python-version)" .venv
+	uv pip sync --python $(PY) requirements-lock.txt
 
 check:          ## fast toy-data tests of the shared code
 	$(RUN) collab.selftest
-	$(PY) -m unittest collab.test_heuristics collab.test_buckets collab.test_sage collab.test_resume collab.test_local_pipeline collab.test_sage_local collab.test_finalize_role1
+	$(PY) -m unittest collab.test_heuristics collab.test_buckets collab.test_sage collab.test_resume collab.test_local_pipeline collab.test_sage_local collab.test_finalize_role1 collab.test_final_experiment
 
 midway:         ## midway-check runs: features-only MLP + node2vec (p=q=1, 3 skip-gram epochs), seed 0
 	$(RUN) collab.mlp --seeds 0 --device $(DEVICE)

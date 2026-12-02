@@ -10,6 +10,7 @@ matrix. Both methods share the intersections and require no training or GPU.
 """
 import argparse
 import importlib.metadata
+import json
 import platform
 
 import numpy as np
@@ -18,7 +19,7 @@ import torch
 
 from .data import load_collab
 from .evaluate import evaluate_scores, save_scores
-from .utils import Timer, append_result
+from .utils import RESULTS_DIR, Timer, append_result
 
 
 def _numpy(value):
@@ -32,24 +33,32 @@ class HeuristicScorer:
     contains duplicate edges or only one direction of an edge.
     """
 
-    def __init__(self, edge_index, num_nodes):
+    def __init__(self, edge_index, num_nodes, edge_weights=None):
         edges = _numpy(edge_index)
         if edges.ndim != 2 or edges.shape[0] != 2:
             raise ValueError("edge_index must have shape [2, E]")
+        values = (np.ones(edges.shape[1], dtype=np.float32) if edge_weights is None
+                  else _numpy(edge_weights).reshape(-1).astype(np.float32))
+        if edge_weights is not None:
+            # One official record per pair/year. Canonicalize first, then sum across years.
+            edges = np.sort(edges, axis=0)
         adjacency = sparse.csr_matrix(
-            (np.ones(edges.shape[1], dtype=np.float32), (edges[0], edges[1])),
+            (values, (edges[0], edges[1])),
             shape=(num_nodes, num_nodes),
         )
         adjacency = adjacency.maximum(adjacency.T).tocsr()
         adjacency.setdiag(0)
         adjacency.eliminate_zeros()
-        adjacency.data.fill(1)
+        if edge_weights is None:
+            adjacency.data.fill(1)
         adjacency.sort_indices()
         self.adjacency = adjacency
         self.degree = np.diff(adjacency.indptr)
         self.aa_weights = np.zeros(num_nodes, dtype=np.float64)
-        mask = self.degree > 1
-        self.aa_weights[mask] = 1.0 / np.log(self.degree[mask])
+        strength = (self.degree if edge_weights is None
+                    else np.asarray(adjacency.sum(axis=1)).ravel().astype(np.float64))
+        mask = strength > 1
+        self.aa_weights[mask] = 1.0 / np.log(strength[mask])
 
     def score(self, pairs, batch_size=4096):
         """Return float32 score arrays; batch size only changes memory use.
@@ -109,6 +118,8 @@ def main(argv=None):
     parser.add_argument("--tie_break", action="store_true", help="also save CN with AA tie-breaking")
     parser.add_argument("--valinput", action="store_true",
                         help="score TEST only on train + 2018 edges; no validation scoring")
+    parser.add_argument("--weighted", action="store_true", help="also use sums of official paper counts")
+    parser.add_argument("--replace", action="store_true", help="overwrite this run's heuristic records")
     args = parser.parse_args(argv)
     if args.batch_size <= 0:
         parser.error("--batch_size must be positive")
@@ -116,6 +127,11 @@ def main(argv=None):
     with Timer() as preparation:
         data = load_collab()
         scorer = HeuristicScorer(data.edge_index_val if args.valinput else data.edge_index, data.num_nodes)
+        if args.weighted:
+            records = [data.train_records, data.valid_records] if args.valinput else [data.train_records]
+            edges = torch.cat([record["edge"] for record in records])
+            weights = torch.cat([record["weight"] for record in records])
+            weighted = HeuristicScorer(edges.t(), data.num_nodes, weights)
     eval_pairs = {key: pairs for key, pairs in data.eval_pairs.items()
                   if not args.valinput or key.startswith("test_")}
     graph = {
@@ -127,11 +143,15 @@ def main(argv=None):
     }
     print(f"Graph: {graph}", flush=True)
     scores = {"cn": {}, "aa": {}}
+    if args.weighted:
+        scores.update({"cn_weighted": {}, "aa_weighted": {}})
     split_seconds = {}
     with Timer() as scoring:
         for split, pairs in eval_pairs.items():
             with Timer() as elapsed:
                 values = scorer.score(pairs, args.batch_size)
+                if args.weighted:
+                    values.update({f"{name}_weighted": array for name, array in weighted.score(pairs, args.batch_size).items()})
             split_seconds[split] = round(elapsed.seconds, 3)
             for method, values_for_method in values.items():
                 scores[method][split] = values_for_method
@@ -151,20 +171,29 @@ def main(argv=None):
         # Evaluate exactly the float32 arrays that downstream analysis loads.
         metrics = evaluate_scores(method_scores)
         save_scores(method, 0, method_scores)
-        append_result(method, {
+        record = {
             "method": method,
             "seed": 0,
             "device": "cpu",
             "hparams": {"batch_size": args.batch_size},
             "graph": graph,
             "score_encoding": encoding,
+            "edge_values": "sum of official paper counts" if "weighted" in method else "binary projection",
             "split_sizes": {split: len(pairs) for split, pairs in eval_pairs.items()},
             "preparation_seconds": round(preparation.seconds, 3),
             "shared_scoring_seconds": round(scoring.seconds, 3),
             "shared_split_seconds": split_seconds,
             "environment": environment,
             **metrics,
-        })
+        }
+        if args.replace:
+            RESULTS_DIR.mkdir(parents=True, exist_ok=True)
+            path = RESULTS_DIR / f"{method}.jsonl"
+            pending = path.with_suffix(".tmp")
+            pending.write_text(json.dumps(record) + "\n", encoding="utf-8")
+            pending.replace(path)
+        else:
+            append_result(method, record)
         print(f"{method}: {metrics}", flush=True)
 
 
