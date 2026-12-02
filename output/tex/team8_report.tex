@@ -1,6 +1,6 @@
 \documentclass{article}
 \usepackage[preprint,nonatbib]{neurips_2026}
-\usepackage{booktabs,amsmath,hyperref}
+\usepackage{booktabs,amsmath,graphicx,hyperref}
 \hypersetup{hidelinks,pdftitle={Link Prediction Three Ways on ogbl-collab},pdfauthor={Team 8}}
 \title{Link Prediction Three Ways on \texttt{ogbl-collab}}
 \author{Alena Petrenko \And Irina Napalkova \And Ekaterina Salazkina}
@@ -274,6 +274,17 @@ on temporal metadata, system-level comparisons, and validation selection.
 \clearpage
 \appendix
 \section{Reproducibility and additional cohorts}
+
+\noindent
+\begin{minipage}[c]{0.77\linewidth}
+\textbf{Project repository}\\[3pt]
+\url{https://github.com/alyaalyo/ogbl-collab}
+\end{minipage}\hfill
+\begin{minipage}[c]{0.19\linewidth}
+\raggedleft
+\href{https://github.com/alyaalyo/ogbl-collab}{\includegraphics[width=0.90in]{repo-qr.png}}
+\end{minipage}
+
 
 \paragraph{One-command experiment.}
 Run \texttt{make final DEVICE=cuda} from the repository root on Linux
