@@ -9,3 +9,9 @@ embeddings/
 .ipynb_checkpoints/
 logs/
 tmp/
+output/artifacts/
+output/tex/*.aux
+output/tex/*.log
+output/tex/*.out
+output/tex/*.pdf
+output/tex/*.synctex.gz

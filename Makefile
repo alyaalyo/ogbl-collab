@@ -1,5 +1,6 @@
 # One-command entry points. `make all` = full pipeline from a clean checkout.
 PY      ?= .venv/bin/python
+REPORT_PY ?= $(PY)
 RUN      = PYTHONWARNINGS=ignore $(PY) -u -m
 SEEDS   ?= 0-9
 DEVICE  ?= auto
@@ -11,7 +12,7 @@ SAGE_LR ?= 0.001
 # patience 50 (shared default is 20): validation Hits@50 is noisy epoch to epoch, 20 stopped runs too early
 SAGE_PATIENCE ?= 50
 
-.PHONY: all env check midway midway-role1 role1-analysis buckets mlp node2vec-grid node2vec heuristics sage sage-probe sage-tune summary clean
+.PHONY: all env check midway midway-role1 role1-analysis role1-report buckets mlp node2vec-grid node2vec heuristics sage sage-probe sage-tune summary clean
 
 all: env check mlp node2vec-grid node2vec heuristics sage summary
 
@@ -21,7 +22,7 @@ env:            ## pinned virtualenv (needs uv: https://docs.astral.sh/uv/)
 
 check:          ## fast toy-data tests of the shared code
 	$(RUN) collab.selftest
-	$(PY) -m unittest collab.test_heuristics collab.test_buckets collab.test_sage collab.test_resume collab.test_local_pipeline collab.test_sage_local
+	$(PY) -m unittest collab.test_heuristics collab.test_buckets collab.test_sage collab.test_resume collab.test_local_pipeline collab.test_sage_local collab.test_finalize_role1
 
 midway:         ## midway-check runs: features-only MLP + node2vec (p=q=1, 3 skip-gram epochs), seed 0
 	$(RUN) collab.mlp --seeds 0 --device $(DEVICE)
@@ -52,6 +53,10 @@ role1-analysis:  ## deterministic baselines, test-only valinput, and available-s
 buckets:        ## rebuild bucket reports from existing scores, without training
 	$(RUN) collab.buckets
 	$(RUN) collab.buckets --valinput
+
+role1-report: buckets  ## existing scores -> audited LaTeX and handoff ZIP; needs report extras
+	$(RUN) collab.finalize_role1
+	$(REPORT_PY) reports/build_role1.py --bundle
 
 sage-probe:     ## role 3: 3 epochs, times one epoch (decides whether the fallback is needed)
 	$(RUN) collab.sage --probe --device $(DEVICE)

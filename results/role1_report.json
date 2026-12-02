@@ -1,0 +1,1900 @@
+{
+  "dataset": {
+    "nodes": 235868,
+    "train_unique": 967632,
+    "expanded_edges": 999644,
+    "split_sizes": {
+      "valid_pos": 60084,
+      "valid_neg": 100000,
+      "test_pos": 46329,
+      "test_neg": 100000
+    }
+  },
+  "methods": [
+    "cn",
+    "aa",
+    "cn_aa",
+    "mlp_local",
+    "node2vec_local",
+    "sage_local"
+  ],
+  "variants": [
+    "cn_valinput",
+    "aa_valinput",
+    "sage_local_valinput"
+  ],
+  "models": {
+    "cn": {
+      "seeds": [
+        0
+      ],
+      "runs": [
+        {
+          "timestamp": "2026-11-27 08:50:26",
+          "method": "cn",
+          "seed": 0,
+          "device": "cpu",
+          "hparams": {
+            "batch_size": 4096
+          },
+          "graph": {
+            "num_nodes": 235868,
+            "unique_train_edges": 967632,
+            "input_edges": 967632,
+            "isolated_nodes": 0,
+            "input": "train_only"
+          },
+          "score_encoding": "raw",
+          "split_sizes": {
+            "valid_pos": 60084,
+            "valid_neg": 100000,
+            "test_pos": 46329,
+            "test_neg": 100000
+          },
+          "preparation_seconds": 14.505,
+          "shared_scoring_seconds": 0.416,
+          "shared_split_seconds": {
+            "valid_pos": 0.058,
+            "valid_neg": 0.03,
+            "test_pos": 0.03,
+            "test_neg": 0.041
+          },
+          "environment": {
+            "python": "3.11.18",
+            "platform": "Windows-10-10.0.19045-SP0",
+            "packages": {
+              "numpy": "1.26.4",
+              "scipy": "1.17.1",
+              "torch": "2.5.1",
+              "torch-geometric": "2.6.1",
+              "ogb": "1.3.6",
+              "pandas": "3.0.6"
+            }
+          },
+          "valid": {
+            "hits@20": 0.5236335796551495,
+            "hits@50": 0.5236335796551495,
+            "hits@100": 0.6488915518274416
+          },
+          "test": {
+            "hits@20": 0.41699583414276153,
+            "hits@50": 0.41699583414276153,
+            "hits@100": 0.5454035269485635
+          }
+        }
+      ],
+      "metrics": {
+        "valid": {
+          "hits@20": {
+            "mean": 0.5236335796551495,
+            "std": null
+          },
+          "hits@50": {
+            "mean": 0.5236335796551495,
+            "std": null
+          },
+          "hits@100": {
+            "mean": 0.6488915518274416,
+            "std": null
+          }
+        },
+        "test": {
+          "hits@20": {
+            "mean": 0.41699583414276153,
+            "std": null
+          },
+          "hits@50": {
+            "mean": 0.41699583414276153,
+            "std": null
+          },
+          "hits@100": {
+            "mean": 0.5454035269485635,
+            "std": null
+          }
+        }
+      }
+    },
+    "aa": {
+      "seeds": [
+        0
+      ],
+      "runs": [
+        {
+          "timestamp": "2026-11-27 08:50:26",
+          "method": "aa",
+          "seed": 0,
+          "device": "cpu",
+          "hparams": {
+            "batch_size": 4096
+          },
+          "graph": {
+            "num_nodes": 235868,
+            "unique_train_edges": 967632,
+            "input_edges": 967632,
+            "isolated_nodes": 0,
+            "input": "train_only"
+          },
+          "score_encoding": "raw",
+          "split_sizes": {
+            "valid_pos": 60084,
+            "valid_neg": 100000,
+            "test_pos": 46329,
+            "test_neg": 100000
+          },
+          "preparation_seconds": 14.505,
+          "shared_scoring_seconds": 0.416,
+          "shared_split_seconds": {
+            "valid_pos": 0.058,
+            "valid_neg": 0.03,
+            "test_pos": 0.03,
+            "test_neg": 0.041
+          },
+          "environment": {
+            "python": "3.11.18",
+            "platform": "Windows-10-10.0.19045-SP0",
+            "packages": {
+              "numpy": "1.26.4",
+              "scipy": "1.17.1",
+              "torch": "2.5.1",
+              "torch-geometric": "2.6.1",
+              "ogb": "1.3.6",
+              "pandas": "3.0.6"
+            }
+          },
+          "valid": {
+            "hits@20": 0.5548398908195193,
+            "hits@50": 0.6300512615671393,
+            "hits@100": 0.6488915518274416
+          },
+          "test": {
+            "hits@20": 0.44643743659478946,
+            "hits@50": 0.5240130371905286,
+            "hits@100": 0.5454035269485635
+          }
+        }
+      ],
+      "metrics": {
+        "valid": {
+          "hits@20": {
+            "mean": 0.5548398908195193,
+            "std": null
+          },
+          "hits@50": {
+            "mean": 0.6300512615671393,
+            "std": null
+          },
+          "hits@100": {
+            "mean": 0.6488915518274416,
+            "std": null
+          }
+        },
+        "test": {
+          "hits@20": {
+            "mean": 0.44643743659478946,
+            "std": null
+          },
+          "hits@50": {
+            "mean": 0.5240130371905286,
+            "std": null
+          },
+          "hits@100": {
+            "mean": 0.5454035269485635,
+            "std": null
+          }
+        }
+      }
+    },
+    "cn_aa": {
+      "seeds": [
+        0
+      ],
+      "runs": [
+        {
+          "timestamp": "2026-11-27 08:50:26",
+          "method": "cn_aa",
+          "seed": 0,
+          "device": "cpu",
+          "hparams": {
+            "batch_size": 4096
+          },
+          "graph": {
+            "num_nodes": 235868,
+            "unique_train_edges": 967632,
+            "input_edges": 967632,
+            "isolated_nodes": 0,
+            "input": "train_only"
+          },
+          "score_encoding": "lexicographic_rank_per_split",
+          "split_sizes": {
+            "valid_pos": 60084,
+            "valid_neg": 100000,
+            "test_pos": 46329,
+            "test_neg": 100000
+          },
+          "preparation_seconds": 14.505,
+          "shared_scoring_seconds": 0.416,
+          "shared_split_seconds": {
+            "valid_pos": 0.058,
+            "valid_neg": 0.03,
+            "test_pos": 0.03,
+            "test_neg": 0.041
+          },
+          "environment": {
+            "python": "3.11.18",
+            "platform": "Windows-10-10.0.19045-SP0",
+            "packages": {
+              "numpy": "1.26.4",
+              "scipy": "1.17.1",
+              "torch": "2.5.1",
+              "torch-geometric": "2.6.1",
+              "ogb": "1.3.6",
+              "pandas": "3.0.6"
+            }
+          },
+          "valid": {
+            "hits@20": 0.5549064642833367,
+            "hits@50": 0.6300512615671393,
+            "hits@100": 0.6488915518274416
+          },
+          "test": {
+            "hits@20": 0.4464806060998511,
+            "hits@50": 0.5240130371905286,
+            "hits@100": 0.5454035269485635
+          }
+        }
+      ],
+      "metrics": {
+        "valid": {
+          "hits@20": {
+            "mean": 0.5549064642833367,
+            "std": null
+          },
+          "hits@50": {
+            "mean": 0.6300512615671393,
+            "std": null
+          },
+          "hits@100": {
+            "mean": 0.6488915518274416,
+            "std": null
+          }
+        },
+        "test": {
+          "hits@20": {
+            "mean": 0.4464806060998511,
+            "std": null
+          },
+          "hits@50": {
+            "mean": 0.5240130371905286,
+            "std": null
+          },
+          "hits@100": {
+            "mean": 0.5454035269485635,
+            "std": null
+          }
+        }
+      }
+    },
+    "mlp_local": {
+      "seeds": [
+        0
+      ],
+      "runs": [
+        {
+          "timestamp": "2026-11-27 09:53:46",
+          "method": "mlp_local",
+          "seed": 0,
+          "device": "cpu",
+          "hparams": {
+            "seed": 0,
+            "lr": 0.01,
+            "dropout": 0.0,
+            "hidden": 256,
+            "max_epochs": 400,
+            "patience": 20,
+            "batch_size": 65536,
+            "eval_batch_size": 32768,
+            "device": "cpu"
+          },
+          "best_epoch": 122,
+          "epochs_run": 142,
+          "seconds_per_epoch": 16.127,
+          "total_seconds": 2289.974,
+          "valid": {
+            "hits@20": 0.09233739431462619,
+            "hits@50": 0.166683310032621,
+            "hits@100": 0.2579721722921244
+          },
+          "test": {
+            "hits@20": 0.06004878154071964,
+            "hits@50": 0.12620604804765914,
+            "hits@100": 0.2060264629066028
+          },
+          "environment": {
+            "python": "3.11.18",
+            "platform": "Windows-10-10.0.19045-SP0",
+            "torch_threads": 2,
+            "packages": {
+              "torch": "2.5.1",
+              "numpy": "1.26.4",
+              "ogb": "1.3.6",
+              "torch-geometric": "2.6.1"
+            }
+          }
+        }
+      ],
+      "metrics": {
+        "valid": {
+          "hits@20": {
+            "mean": 0.09233739431462619,
+            "std": null
+          },
+          "hits@50": {
+            "mean": 0.166683310032621,
+            "std": null
+          },
+          "hits@100": {
+            "mean": 0.2579721722921244,
+            "std": null
+          }
+        },
+        "test": {
+          "hits@20": {
+            "mean": 0.06004878154071964,
+            "std": null
+          },
+          "hits@50": {
+            "mean": 0.12620604804765914,
+            "std": null
+          },
+          "hits@100": {
+            "mean": 0.2060264629066028,
+            "std": null
+          }
+        }
+      }
+    },
+    "node2vec_local": {
+      "seeds": [
+        0
+      ],
+      "runs": [
+        {
+          "timestamp": "2026-11-27 10:56:23",
+          "method": "node2vec_local",
+          "seed": 0,
+          "device": "cpu",
+          "hparams": {
+            "seed": 0,
+            "lr": 0.01,
+            "dropout": 0.0,
+            "hidden": 256,
+            "max_epochs": 400,
+            "patience": 20,
+            "batch_size": 65536,
+            "eval_batch_size": 32768,
+            "device": "cpu",
+            "p": 1.0,
+            "q": 1.0,
+            "dim": 128,
+            "walk_length": 40,
+            "context_size": 10,
+            "walks_per_node": 10,
+            "n2v_epochs": 3,
+            "n2v_lr": 0.01,
+            "batch_nodes": 256
+          },
+          "best_epoch": 10,
+          "epochs_run": 30,
+          "seconds_per_epoch": 10.129,
+          "total_seconds": 303.876,
+          "embedding_seconds": 3402.4406898998423,
+          "valid": {
+            "hits@20": 0.4423140936022901,
+            "hits@50": 0.5915385127488183,
+            "hits@100": 0.6420511284202117
+          },
+          "test": {
+            "hits@20": 0.36227848647715255,
+            "hits@50": 0.4920676034449265,
+            "hits@100": 0.5419715512961644
+          },
+          "environment": {
+            "python": "3.11.18",
+            "platform": "Windows-10-10.0.19045-SP0",
+            "torch_threads": 2,
+            "packages": {
+              "torch": "2.5.1",
+              "numpy": "1.26.4",
+              "ogb": "1.3.6",
+              "torch-geometric": "2.6.1"
+            }
+          }
+        }
+      ],
+      "metrics": {
+        "valid": {
+          "hits@20": {
+            "mean": 0.4423140936022901,
+            "std": null
+          },
+          "hits@50": {
+            "mean": 0.5915385127488183,
+            "std": null
+          },
+          "hits@100": {
+            "mean": 0.6420511284202117,
+            "std": null
+          }
+        },
+        "test": {
+          "hits@20": {
+            "mean": 0.36227848647715255,
+            "std": null
+          },
+          "hits@50": {
+            "mean": 0.4920676034449265,
+            "std": null
+          },
+          "hits@100": {
+            "mean": 0.5419715512961644,
+            "std": null
+          }
+        }
+      }
+    },
+    "sage_local": {
+      "seeds": [
+        0
+      ],
+      "runs": [
+        {
+          "timestamp": "2026-11-28 03:50:38",
+          "method": "sage_local",
+          "seed": 0,
+          "device": "cpu",
+          "hparams": {
+            "seed": 0,
+            "lr": 0.001,
+            "dropout": 0.0,
+            "hidden": 256,
+            "layers": 3,
+            "grad_clip": 1.0,
+            "patience": 50,
+            "max_epochs": 400,
+            "batch_size": 65536,
+            "eval_batch_size": 32768,
+            "device": "cpu",
+            "torch_threads": 2,
+            "adjacency": "native_torch_csr"
+          },
+          "best_epoch": 323,
+          "epochs_run": 373,
+          "seconds_per_epoch": 102.923,
+          "total_seconds": 38390.436,
+          "environment": {
+            "python": "3.11.18",
+            "platform": "Windows-10-10.0.19045-SP0",
+            "torch_threads": 2,
+            "packages": {
+              "torch": "2.5.1",
+              "numpy": "1.26.4",
+              "ogb": "1.3.6",
+              "torch-geometric": "2.6.1"
+            }
+          },
+          "valid": {
+            "hits@20": 0.45281605751947274,
+            "hits@50": 0.552759470075228,
+            "hits@100": 0.6046201983889222
+          },
+          "test": {
+            "hits@20": 0.3676530898573248,
+            "hits@50": 0.4690798419996115,
+            "hits@100": 0.5200846122299208
+          }
+        }
+      ],
+      "metrics": {
+        "valid": {
+          "hits@20": {
+            "mean": 0.45281605751947274,
+            "std": null
+          },
+          "hits@50": {
+            "mean": 0.552759470075228,
+            "std": null
+          },
+          "hits@100": {
+            "mean": 0.6046201983889222,
+            "std": null
+          }
+        },
+        "test": {
+          "hits@20": {
+            "mean": 0.3676530898573248,
+            "std": null
+          },
+          "hits@50": {
+            "mean": 0.4690798419996115,
+            "std": null
+          },
+          "hits@100": {
+            "mean": 0.5200846122299208,
+            "std": null
+          }
+        }
+      }
+    },
+    "cn_valinput": {
+      "seeds": [
+        0
+      ],
+      "runs": [
+        {
+          "timestamp": "2026-11-27 08:50:43",
+          "method": "cn_valinput",
+          "seed": 0,
+          "device": "cpu",
+          "hparams": {
+            "batch_size": 4096
+          },
+          "graph": {
+            "num_nodes": 235868,
+            "unique_train_edges": 967632,
+            "input_edges": 999644,
+            "isolated_nodes": 0,
+            "input": "train_plus_valid"
+          },
+          "score_encoding": "raw",
+          "split_sizes": {
+            "test_pos": 46329,
+            "test_neg": 100000
+          },
+          "preparation_seconds": 14.359,
+          "shared_scoring_seconds": 0.069,
+          "shared_split_seconds": {
+            "test_pos": 0.036,
+            "test_neg": 0.032
+          },
+          "environment": {
+            "python": "3.11.18",
+            "platform": "Windows-10-10.0.19045-SP0",
+            "packages": {
+              "numpy": "1.26.4",
+              "scipy": "1.17.1",
+              "torch": "2.5.1",
+              "torch-geometric": "2.6.1",
+              "ogb": "1.3.6",
+              "pandas": "3.0.6"
+            }
+          },
+          "test": {
+            "hits@20": 0.528222063934037,
+            "hits@50": 0.528222063934037,
+            "hits@100": 0.6560253836689762
+          }
+        }
+      ],
+      "metrics": {
+        "test": {
+          "hits@20": {
+            "mean": 0.528222063934037,
+            "std": null
+          },
+          "hits@50": {
+            "mean": 0.528222063934037,
+            "std": null
+          },
+          "hits@100": {
+            "mean": 0.6560253836689762,
+            "std": null
+          }
+        }
+      }
+    },
+    "aa_valinput": {
+      "seeds": [
+        0
+      ],
+      "runs": [
+        {
+          "timestamp": "2026-11-27 08:50:43",
+          "method": "aa_valinput",
+          "seed": 0,
+          "device": "cpu",
+          "hparams": {
+            "batch_size": 4096
+          },
+          "graph": {
+            "num_nodes": 235868,
+            "unique_train_edges": 967632,
+            "input_edges": 999644,
+            "isolated_nodes": 0,
+            "input": "train_plus_valid"
+          },
+          "score_encoding": "raw",
+          "split_sizes": {
+            "test_pos": 46329,
+            "test_neg": 100000
+          },
+          "preparation_seconds": 14.359,
+          "shared_scoring_seconds": 0.069,
+          "shared_split_seconds": {
+            "test_pos": 0.036,
+            "test_neg": 0.032
+          },
+          "environment": {
+            "python": "3.11.18",
+            "platform": "Windows-10-10.0.19045-SP0",
+            "packages": {
+              "numpy": "1.26.4",
+              "scipy": "1.17.1",
+              "torch": "2.5.1",
+              "torch-geometric": "2.6.1",
+              "ogb": "1.3.6",
+              "pandas": "3.0.6"
+            }
+          },
+          "test": {
+            "hits@20": 0.5605991927302554,
+            "hits@50": 0.6305985451876794,
+            "hits@100": 0.6560253836689762
+          }
+        }
+      ],
+      "metrics": {
+        "test": {
+          "hits@20": {
+            "mean": 0.5605991927302554,
+            "std": null
+          },
+          "hits@50": {
+            "mean": 0.6305985451876794,
+            "std": null
+          },
+          "hits@100": {
+            "mean": 0.6560253836689762,
+            "std": null
+          }
+        }
+      }
+    },
+    "sage_local_valinput": {
+      "seeds": [
+        0
+      ],
+      "runs": [
+        {
+          "timestamp": "2026-11-28 03:50:38",
+          "method": "sage_local_valinput",
+          "seed": 0,
+          "device": "cpu",
+          "hparams": {
+            "seed": 0,
+            "lr": 0.001,
+            "dropout": 0.0,
+            "hidden": 256,
+            "layers": 3,
+            "grad_clip": 1.0,
+            "patience": 50,
+            "max_epochs": 400,
+            "batch_size": 65536,
+            "eval_batch_size": 32768,
+            "device": "cpu",
+            "torch_threads": 2,
+            "adjacency": "native_torch_csr"
+          },
+          "best_epoch": 323,
+          "epochs_run": 373,
+          "seconds_per_epoch": 102.923,
+          "total_seconds": 38390.436,
+          "environment": {
+            "python": "3.11.18",
+            "platform": "Windows-10-10.0.19045-SP0",
+            "torch_threads": 2,
+            "packages": {
+              "torch": "2.5.1",
+              "numpy": "1.26.4",
+              "ogb": "1.3.6",
+              "torch-geometric": "2.6.1"
+            }
+          },
+          "test": {
+            "hits@20": 0.4266442185240346,
+            "hits@50": 0.530402123939649,
+            "hits@100": 0.5992790692654709
+          }
+        }
+      ],
+      "metrics": {
+        "test": {
+          "hits@20": {
+            "mean": 0.4266442185240346,
+            "std": null
+          },
+          "hits@50": {
+            "mean": 0.530402123939649,
+            "std": null
+          },
+          "hits@100": {
+            "mean": 0.5992790692654709,
+            "std": null
+          }
+        }
+      }
+    }
+  },
+  "buckets": {
+    "rows": [
+      {
+        "method": "cn",
+        "partition": "all",
+        "bucket": "all",
+        "size": 46329,
+        "share": 1.0,
+        "seeds": 1,
+        "mean": 0.41699583414276153,
+        "std": null
+      },
+      {
+        "method": "cn",
+        "partition": "common_neighbors",
+        "bucket": "0",
+        "size": 21061,
+        "share": 0.45459647305143647,
+        "seeds": 1,
+        "mean": 0.0,
+        "std": null
+      },
+      {
+        "method": "cn",
+        "partition": "common_neighbors",
+        "bucket": "1",
+        "size": 5949,
+        "share": 0.12840769280580197,
+        "seeds": 1,
+        "mean": 0.0,
+        "std": null
+      },
+      {
+        "method": "cn",
+        "partition": "common_neighbors",
+        "bucket": "2-4",
+        "size": 9466,
+        "share": 0.20432126745666862,
+        "seeds": 1,
+        "mean": 1.0,
+        "std": null
+      },
+      {
+        "method": "cn",
+        "partition": "common_neighbors",
+        "bucket": ">=5",
+        "size": 9853,
+        "share": 0.21267456668609294,
+        "seeds": 1,
+        "mean": 1.0,
+        "std": null
+      },
+      {
+        "method": "cn",
+        "partition": "min_degree",
+        "bucket": "0",
+        "size": 0,
+        "share": 0.0,
+        "seeds": 1,
+        "mean": null,
+        "std": null
+      },
+      {
+        "method": "cn",
+        "partition": "min_degree",
+        "bucket": "1-5",
+        "size": 17489,
+        "share": 0.3774957370113752,
+        "seeds": 1,
+        "mean": 0.2635942592486706,
+        "std": null
+      },
+      {
+        "method": "cn",
+        "partition": "min_degree",
+        "bucket": ">5",
+        "size": 28840,
+        "share": 0.6225042629886248,
+        "seeds": 1,
+        "mean": 0.5100208044382801,
+        "std": null
+      },
+      {
+        "method": "cn",
+        "partition": "pair_history",
+        "bucket": "repeat",
+        "size": 16965,
+        "share": 0.3661853266852296,
+        "seeds": 1,
+        "mean": 0.8903035661656351,
+        "std": null
+      },
+      {
+        "method": "cn",
+        "partition": "pair_history",
+        "bucket": "new",
+        "size": 29364,
+        "share": 0.6338146733147705,
+        "seeds": 1,
+        "mean": 0.14354311401716388,
+        "std": null
+      },
+      {
+        "method": "aa",
+        "partition": "all",
+        "bucket": "all",
+        "size": 46329,
+        "share": 1.0,
+        "seeds": 1,
+        "mean": 0.5240130371905286,
+        "std": null
+      },
+      {
+        "method": "aa",
+        "partition": "common_neighbors",
+        "bucket": "0",
+        "size": 21061,
+        "share": 0.45459647305143647,
+        "seeds": 1,
+        "mean": 0.0,
+        "std": null
+      },
+      {
+        "method": "aa",
+        "partition": "common_neighbors",
+        "bucket": "1",
+        "size": 5949,
+        "share": 0.12840769280580197,
+        "seeds": 1,
+        "mean": 0.8334173810724491,
+        "std": null
+      },
+      {
+        "method": "aa",
+        "partition": "common_neighbors",
+        "bucket": "2-4",
+        "size": 9466,
+        "share": 0.20432126745666862,
+        "seeds": 1,
+        "mean": 1.0,
+        "std": null
+      },
+      {
+        "method": "aa",
+        "partition": "common_neighbors",
+        "bucket": ">=5",
+        "size": 9853,
+        "share": 0.21267456668609294,
+        "seeds": 1,
+        "mean": 1.0,
+        "std": null
+      },
+      {
+        "method": "aa",
+        "partition": "min_degree",
+        "bucket": "0",
+        "size": 0,
+        "share": 0.0,
+        "seeds": 1,
+        "mean": null,
+        "std": null
+      },
+      {
+        "method": "aa",
+        "partition": "min_degree",
+        "bucket": "1-5",
+        "size": 17489,
+        "share": 0.3774957370113752,
+        "seeds": 1,
+        "mean": 0.4113442735433701,
+        "std": null
+      },
+      {
+        "method": "aa",
+        "partition": "min_degree",
+        "bucket": ">5",
+        "size": 28840,
+        "share": 0.6225042629886248,
+        "seeds": 1,
+        "mean": 0.5923370319001386,
+        "std": null
+      },
+      {
+        "method": "aa",
+        "partition": "pair_history",
+        "bucket": "repeat",
+        "size": 16965,
+        "share": 0.3661853266852296,
+        "seeds": 1,
+        "mean": 0.9707043913940465,
+        "std": null
+      },
+      {
+        "method": "aa",
+        "partition": "pair_history",
+        "bucket": "new",
+        "size": 29364,
+        "share": 0.6338146733147705,
+        "seeds": 1,
+        "mean": 0.2659378831221904,
+        "std": null
+      },
+      {
+        "method": "cn_aa",
+        "partition": "all",
+        "bucket": "all",
+        "size": 46329,
+        "share": 1.0,
+        "seeds": 1,
+        "mean": 0.5240130371905286,
+        "std": null
+      },
+      {
+        "method": "cn_aa",
+        "partition": "common_neighbors",
+        "bucket": "0",
+        "size": 21061,
+        "share": 0.45459647305143647,
+        "seeds": 1,
+        "mean": 0.0,
+        "std": null
+      },
+      {
+        "method": "cn_aa",
+        "partition": "common_neighbors",
+        "bucket": "1",
+        "size": 5949,
+        "share": 0.12840769280580197,
+        "seeds": 1,
+        "mean": 0.8334173810724491,
+        "std": null
+      },
+      {
+        "method": "cn_aa",
+        "partition": "common_neighbors",
+        "bucket": "2-4",
+        "size": 9466,
+        "share": 0.20432126745666862,
+        "seeds": 1,
+        "mean": 1.0,
+        "std": null
+      },
+      {
+        "method": "cn_aa",
+        "partition": "common_neighbors",
+        "bucket": ">=5",
+        "size": 9853,
+        "share": 0.21267456668609294,
+        "seeds": 1,
+        "mean": 1.0,
+        "std": null
+      },
+      {
+        "method": "cn_aa",
+        "partition": "min_degree",
+        "bucket": "0",
+        "size": 0,
+        "share": 0.0,
+        "seeds": 1,
+        "mean": null,
+        "std": null
+      },
+      {
+        "method": "cn_aa",
+        "partition": "min_degree",
+        "bucket": "1-5",
+        "size": 17489,
+        "share": 0.3774957370113752,
+        "seeds": 1,
+        "mean": 0.4113442735433701,
+        "std": null
+      },
+      {
+        "method": "cn_aa",
+        "partition": "min_degree",
+        "bucket": ">5",
+        "size": 28840,
+        "share": 0.6225042629886248,
+        "seeds": 1,
+        "mean": 0.5923370319001386,
+        "std": null
+      },
+      {
+        "method": "cn_aa",
+        "partition": "pair_history",
+        "bucket": "repeat",
+        "size": 16965,
+        "share": 0.3661853266852296,
+        "seeds": 1,
+        "mean": 0.9707043913940465,
+        "std": null
+      },
+      {
+        "method": "cn_aa",
+        "partition": "pair_history",
+        "bucket": "new",
+        "size": 29364,
+        "share": 0.6338146733147705,
+        "seeds": 1,
+        "mean": 0.2659378831221904,
+        "std": null
+      },
+      {
+        "method": "mlp_local",
+        "partition": "all",
+        "bucket": "all",
+        "size": 46329,
+        "share": 1.0,
+        "seeds": 1,
+        "mean": 0.12620604804765914,
+        "std": null
+      },
+      {
+        "method": "mlp_local",
+        "partition": "common_neighbors",
+        "bucket": "0",
+        "size": 21061,
+        "share": 0.45459647305143647,
+        "seeds": 1,
+        "mean": 0.023977968757418925,
+        "std": null
+      },
+      {
+        "method": "mlp_local",
+        "partition": "common_neighbors",
+        "bucket": "1",
+        "size": 5949,
+        "share": 0.12840769280580197,
+        "seeds": 1,
+        "mean": 0.077492015464784,
+        "std": null
+      },
+      {
+        "method": "mlp_local",
+        "partition": "common_neighbors",
+        "bucket": "2-4",
+        "size": 9466,
+        "share": 0.20432126745666862,
+        "seeds": 1,
+        "mean": 0.15814493978449187,
+        "std": null
+      },
+      {
+        "method": "mlp_local",
+        "partition": "common_neighbors",
+        "bucket": ">=5",
+        "size": 9853,
+        "share": 0.21267456668609294,
+        "seeds": 1,
+        "mean": 0.3434486958286816,
+        "std": null
+      },
+      {
+        "method": "mlp_local",
+        "partition": "min_degree",
+        "bucket": "0",
+        "size": 0,
+        "share": 0.0,
+        "seeds": 1,
+        "mean": null,
+        "std": null
+      },
+      {
+        "method": "mlp_local",
+        "partition": "min_degree",
+        "bucket": "1-5",
+        "size": 17489,
+        "share": 0.3774957370113752,
+        "seeds": 1,
+        "mean": 0.07387500714734976,
+        "std": null
+      },
+      {
+        "method": "mlp_local",
+        "partition": "min_degree",
+        "bucket": ">5",
+        "size": 28840,
+        "share": 0.6225042629886248,
+        "seeds": 1,
+        "mean": 0.15794036061026354,
+        "std": null
+      },
+      {
+        "method": "mlp_local",
+        "partition": "pair_history",
+        "bucket": "repeat",
+        "size": 16965,
+        "share": 0.3661853266852296,
+        "seeds": 1,
+        "mean": 0.2695549661066902,
+        "std": null
+      },
+      {
+        "method": "mlp_local",
+        "partition": "pair_history",
+        "bucket": "new",
+        "size": 29364,
+        "share": 0.6338146733147705,
+        "seeds": 1,
+        "mean": 0.0433864596104073,
+        "std": null
+      },
+      {
+        "method": "node2vec_local",
+        "partition": "all",
+        "bucket": "all",
+        "size": 46329,
+        "share": 1.0,
+        "seeds": 1,
+        "mean": 0.4920676034449265,
+        "std": null
+      },
+      {
+        "method": "node2vec_local",
+        "partition": "common_neighbors",
+        "bucket": "0",
+        "size": 21061,
+        "share": 0.45459647305143647,
+        "seeds": 1,
+        "mean": 0.07160153838849058,
+        "std": null
+      },
+      {
+        "method": "node2vec_local",
+        "partition": "common_neighbors",
+        "bucket": "1",
+        "size": 5949,
+        "share": 0.12840769280580197,
+        "seeds": 1,
+        "mean": 0.5089931080853926,
+        "std": null
+      },
+      {
+        "method": "node2vec_local",
+        "partition": "common_neighbors",
+        "bucket": "2-4",
+        "size": 9466,
+        "share": 0.20432126745666862,
+        "seeds": 1,
+        "mean": 0.8925628565391929,
+        "std": null
+      },
+      {
+        "method": "node2vec_local",
+        "partition": "common_neighbors",
+        "bucket": ">=5",
+        "size": 9853,
+        "share": 0.21267456668609294,
+        "seeds": 1,
+        "mean": 0.9958388308129503,
+        "std": null
+      },
+      {
+        "method": "node2vec_local",
+        "partition": "min_degree",
+        "bucket": "0",
+        "size": 0,
+        "share": 0.0,
+        "seeds": 1,
+        "mean": null,
+        "std": null
+      },
+      {
+        "method": "node2vec_local",
+        "partition": "min_degree",
+        "bucket": "1-5",
+        "size": 17489,
+        "share": 0.3774957370113752,
+        "seeds": 1,
+        "mean": 0.33055063182571903,
+        "std": null
+      },
+      {
+        "method": "node2vec_local",
+        "partition": "min_degree",
+        "bucket": ">5",
+        "size": 28840,
+        "share": 0.6225042629886248,
+        "seeds": 1,
+        "mean": 0.5900138696255202,
+        "std": null
+      },
+      {
+        "method": "node2vec_local",
+        "partition": "pair_history",
+        "bucket": "repeat",
+        "size": 16965,
+        "share": 0.3661853266852296,
+        "seeds": 1,
+        "mean": 0.9549071618037135,
+        "std": null
+      },
+      {
+        "method": "node2vec_local",
+        "partition": "pair_history",
+        "bucket": "new",
+        "size": 29364,
+        "share": 0.6338146733147705,
+        "seeds": 1,
+        "mean": 0.22466285247241521,
+        "std": null
+      },
+      {
+        "method": "sage_local",
+        "partition": "all",
+        "bucket": "all",
+        "size": 46329,
+        "share": 1.0,
+        "seeds": 1,
+        "mean": 0.4690798419996115,
+        "std": null
+      },
+      {
+        "method": "sage_local",
+        "partition": "common_neighbors",
+        "bucket": "0",
+        "size": 21061,
+        "share": 0.45459647305143647,
+        "seeds": 1,
+        "mean": 0.12150420207967333,
+        "std": null
+      },
+      {
+        "method": "sage_local",
+        "partition": "common_neighbors",
+        "bucket": "1",
+        "size": 5949,
+        "share": 0.12840769280580197,
+        "seeds": 1,
+        "mean": 0.43217347453353505,
+        "std": null
+      },
+      {
+        "method": "sage_local",
+        "partition": "common_neighbors",
+        "bucket": "2-4",
+        "size": 9466,
+        "share": 0.20432126745666862,
+        "seeds": 1,
+        "mean": 0.7668497781533911,
+        "std": null
+      },
+      {
+        "method": "sage_local",
+        "partition": "common_neighbors",
+        "bucket": ">=5",
+        "size": 9853,
+        "share": 0.21267456668609294,
+        "seeds": 1,
+        "mean": 0.9482391149903583,
+        "std": null
+      },
+      {
+        "method": "sage_local",
+        "partition": "min_degree",
+        "bucket": "0",
+        "size": 0,
+        "share": 0.0,
+        "seeds": 1,
+        "mean": null,
+        "std": null
+      },
+      {
+        "method": "sage_local",
+        "partition": "min_degree",
+        "bucket": "1-5",
+        "size": 17489,
+        "share": 0.3774957370113752,
+        "seeds": 1,
+        "mean": 0.34135742466693353,
+        "std": null
+      },
+      {
+        "method": "sage_local",
+        "partition": "min_degree",
+        "bucket": ">5",
+        "size": 28840,
+        "share": 0.6225042629886248,
+        "seeds": 1,
+        "mean": 0.5465325936199723,
+        "std": null
+      },
+      {
+        "method": "sage_local",
+        "partition": "pair_history",
+        "bucket": "repeat",
+        "size": 16965,
+        "share": 0.3661853266852296,
+        "seeds": 1,
+        "mean": 0.9158267020335986,
+        "std": null
+      },
+      {
+        "method": "sage_local",
+        "partition": "pair_history",
+        "bucket": "new",
+        "size": 29364,
+        "share": 0.6338146733147705,
+        "seeds": 1,
+        "mean": 0.2109726195341234,
+        "std": null
+      }
+    ],
+    "intersections": [
+      {
+        "seed": 0,
+        "partition": "all",
+        "bucket": "all",
+        "both": 18859,
+        "left_only": 5418,
+        "right_only": 2873,
+        "neither": 19179
+      },
+      {
+        "seed": 0,
+        "partition": "common_neighbors",
+        "bucket": "0",
+        "both": 0,
+        "left_only": 0,
+        "right_only": 2559,
+        "neither": 18502
+      },
+      {
+        "seed": 0,
+        "partition": "common_neighbors",
+        "bucket": "1",
+        "both": 2257,
+        "left_only": 2701,
+        "right_only": 314,
+        "neither": 677
+      },
+      {
+        "seed": 0,
+        "partition": "common_neighbors",
+        "bucket": "2-4",
+        "both": 7259,
+        "left_only": 2207,
+        "right_only": 0,
+        "neither": 0
+      },
+      {
+        "seed": 0,
+        "partition": "common_neighbors",
+        "bucket": ">=5",
+        "both": 9343,
+        "left_only": 510,
+        "right_only": 0,
+        "neither": 0
+      },
+      {
+        "seed": 0,
+        "partition": "min_degree",
+        "bucket": "0",
+        "both": 0,
+        "left_only": 0,
+        "right_only": 0,
+        "neither": 0
+      },
+      {
+        "seed": 0,
+        "partition": "min_degree",
+        "bucket": "1-5",
+        "both": 5236,
+        "left_only": 1958,
+        "right_only": 734,
+        "neither": 9561
+      },
+      {
+        "seed": 0,
+        "partition": "min_degree",
+        "bucket": ">5",
+        "both": 13623,
+        "left_only": 3460,
+        "right_only": 2139,
+        "neither": 9618
+      },
+      {
+        "seed": 0,
+        "partition": "pair_history",
+        "bucket": "repeat",
+        "both": 15102,
+        "left_only": 1366,
+        "right_only": 435,
+        "neither": 62
+      },
+      {
+        "seed": 0,
+        "partition": "pair_history",
+        "bucket": "new",
+        "both": 3757,
+        "left_only": 4052,
+        "right_only": 2438,
+        "neither": 19117
+      }
+    ],
+    "disagreement_file": "output/artifacts/buckets_aa_sage_disagreements.csv.gz"
+  },
+  "buckets_valinput": {
+    "rows": [
+      {
+        "method": "cn_valinput",
+        "partition": "all",
+        "bucket": "all",
+        "size": 46329,
+        "share": 1.0,
+        "seeds": 1,
+        "mean": 0.528222063934037,
+        "std": null
+      },
+      {
+        "method": "cn_valinput",
+        "partition": "common_neighbors",
+        "bucket": "0",
+        "size": 21061,
+        "share": 0.45459647305143647,
+        "seeds": 1,
+        "mean": 0.1498029533260529,
+        "std": null
+      },
+      {
+        "method": "cn_valinput",
+        "partition": "common_neighbors",
+        "bucket": "1",
+        "size": 5949,
+        "share": 0.12840769280580197,
+        "seeds": 1,
+        "mean": 0.3358547655068079,
+        "std": null
+      },
+      {
+        "method": "cn_valinput",
+        "partition": "common_neighbors",
+        "bucket": "2-4",
+        "size": 9466,
+        "share": 0.20432126745666862,
+        "seeds": 1,
+        "mean": 1.0,
+        "std": null
+      },
+      {
+        "method": "cn_valinput",
+        "partition": "common_neighbors",
+        "bucket": ">=5",
+        "size": 9853,
+        "share": 0.21267456668609294,
+        "seeds": 1,
+        "mean": 1.0,
+        "std": null
+      },
+      {
+        "method": "cn_valinput",
+        "partition": "min_degree",
+        "bucket": "0",
+        "size": 0,
+        "share": 0.0,
+        "seeds": 1,
+        "mean": null,
+        "std": null
+      },
+      {
+        "method": "cn_valinput",
+        "partition": "min_degree",
+        "bucket": "1-5",
+        "size": 17489,
+        "share": 0.3774957370113752,
+        "seeds": 1,
+        "mean": 0.3858997083881297,
+        "std": null
+      },
+      {
+        "method": "cn_valinput",
+        "partition": "min_degree",
+        "bucket": ">5",
+        "size": 28840,
+        "share": 0.6225042629886248,
+        "seeds": 1,
+        "mean": 0.6145284327323163,
+        "std": null
+      },
+      {
+        "method": "cn_valinput",
+        "partition": "pair_history",
+        "bucket": "repeat",
+        "size": 16965,
+        "share": 0.3661853266852296,
+        "seeds": 1,
+        "mean": 0.9148835838491011,
+        "std": null
+      },
+      {
+        "method": "cn_valinput",
+        "partition": "pair_history",
+        "bucket": "new",
+        "size": 29364,
+        "share": 0.6338146733147705,
+        "seeds": 1,
+        "mean": 0.30482904236480046,
+        "std": null
+      },
+      {
+        "method": "aa_valinput",
+        "partition": "all",
+        "bucket": "all",
+        "size": 46329,
+        "share": 1.0,
+        "seeds": 1,
+        "mean": 0.6305985451876794,
+        "std": null
+      },
+      {
+        "method": "aa_valinput",
+        "partition": "common_neighbors",
+        "bucket": "0",
+        "size": 21061,
+        "share": 0.45459647305143647,
+        "seeds": 1,
+        "mean": 0.2247756516784578,
+        "std": null
+      },
+      {
+        "method": "aa_valinput",
+        "partition": "common_neighbors",
+        "bucket": "1",
+        "size": 5949,
+        "share": 0.12840769280580197,
+        "seeds": 1,
+        "mean": 0.8677088586317028,
+        "std": null
+      },
+      {
+        "method": "aa_valinput",
+        "partition": "common_neighbors",
+        "bucket": "2-4",
+        "size": 9466,
+        "share": 0.20432126745666862,
+        "seeds": 1,
+        "mean": 1.0,
+        "std": null
+      },
+      {
+        "method": "aa_valinput",
+        "partition": "common_neighbors",
+        "bucket": ">=5",
+        "size": 9853,
+        "share": 0.21267456668609294,
+        "seeds": 1,
+        "mean": 1.0,
+        "std": null
+      },
+      {
+        "method": "aa_valinput",
+        "partition": "min_degree",
+        "bucket": "0",
+        "size": 0,
+        "share": 0.0,
+        "seeds": 1,
+        "mean": null,
+        "std": null
+      },
+      {
+        "method": "aa_valinput",
+        "partition": "min_degree",
+        "bucket": "1-5",
+        "size": 17489,
+        "share": 0.3774957370113752,
+        "seeds": 1,
+        "mean": 0.5287323460460861,
+        "std": null
+      },
+      {
+        "method": "aa_valinput",
+        "partition": "min_degree",
+        "bucket": ">5",
+        "size": 28840,
+        "share": 0.6225042629886248,
+        "seeds": 1,
+        "mean": 0.6923717059639389,
+        "std": null
+      },
+      {
+        "method": "aa_valinput",
+        "partition": "pair_history",
+        "bucket": "repeat",
+        "size": 16965,
+        "share": 0.3661853266852296,
+        "seeds": 1,
+        "mean": 0.977306218685529,
+        "std": null
+      },
+      {
+        "method": "aa_valinput",
+        "partition": "pair_history",
+        "bucket": "new",
+        "size": 29364,
+        "share": 0.6338146733147705,
+        "seeds": 1,
+        "mean": 0.4302887889933252,
+        "std": null
+      },
+      {
+        "method": "sage_local_valinput",
+        "partition": "all",
+        "bucket": "all",
+        "size": 46329,
+        "share": 1.0,
+        "seeds": 1,
+        "mean": 0.530402123939649,
+        "std": null
+      },
+      {
+        "method": "sage_local_valinput",
+        "partition": "common_neighbors",
+        "bucket": "0",
+        "size": 21061,
+        "share": 0.45459647305143647,
+        "seeds": 1,
+        "mean": 0.2182707373818907,
+        "std": null
+      },
+      {
+        "method": "sage_local_valinput",
+        "partition": "common_neighbors",
+        "bucket": "1",
+        "size": 5949,
+        "share": 0.12840769280580197,
+        "seeds": 1,
+        "mean": 0.5316859976466634,
+        "std": null
+      },
+      {
+        "method": "sage_local_valinput",
+        "partition": "common_neighbors",
+        "bucket": "2-4",
+        "size": 9466,
+        "share": 0.20432126745666862,
+        "seeds": 1,
+        "mean": 0.7889287978026621,
+        "std": null
+      },
+      {
+        "method": "sage_local_valinput",
+        "partition": "common_neighbors",
+        "bucket": ">=5",
+        "size": 9853,
+        "share": 0.21267456668609294,
+        "seeds": 1,
+        "mean": 0.9484420988531411,
+        "std": null
+      },
+      {
+        "method": "sage_local_valinput",
+        "partition": "min_degree",
+        "bucket": "0",
+        "size": 0,
+        "share": 0.0,
+        "seeds": 1,
+        "mean": null,
+        "std": null
+      },
+      {
+        "method": "sage_local_valinput",
+        "partition": "min_degree",
+        "bucket": "1-5",
+        "size": 17489,
+        "share": 0.3774957370113752,
+        "seeds": 1,
+        "mean": 0.419863914460518,
+        "std": null
+      },
+      {
+        "method": "sage_local_valinput",
+        "partition": "min_degree",
+        "bucket": ">5",
+        "size": 28840,
+        "share": 0.6225042629886248,
+        "seeds": 1,
+        "mean": 0.5974341192787794,
+        "std": null
+      },
+      {
+        "method": "sage_local_valinput",
+        "partition": "pair_history",
+        "bucket": "repeat",
+        "size": 16965,
+        "share": 0.3661853266852296,
+        "seeds": 1,
+        "mean": 0.9107574417919245,
+        "std": null
+      },
+      {
+        "method": "sage_local_valinput",
+        "partition": "pair_history",
+        "bucket": "new",
+        "size": 29364,
+        "share": 0.6338146733147705,
+        "seeds": 1,
+        "mean": 0.31065249965944697,
+        "std": null
+      }
+    ],
+    "intersections": [
+      {
+        "seed": 0,
+        "partition": "all",
+        "bucket": "all",
+        "both": 22161,
+        "left_only": 7054,
+        "right_only": 2412,
+        "neither": 14702
+      },
+      {
+        "seed": 0,
+        "partition": "common_neighbors",
+        "bucket": "0",
+        "both": 2458,
+        "left_only": 2276,
+        "right_only": 2139,
+        "neither": 14188
+      },
+      {
+        "seed": 0,
+        "partition": "common_neighbors",
+        "bucket": "1",
+        "both": 2890,
+        "left_only": 2272,
+        "right_only": 273,
+        "neither": 514
+      },
+      {
+        "seed": 0,
+        "partition": "common_neighbors",
+        "bucket": "2-4",
+        "both": 7468,
+        "left_only": 1998,
+        "right_only": 0,
+        "neither": 0
+      },
+      {
+        "seed": 0,
+        "partition": "common_neighbors",
+        "bucket": ">=5",
+        "both": 9345,
+        "left_only": 508,
+        "right_only": 0,
+        "neither": 0
+      },
+      {
+        "seed": 0,
+        "partition": "min_degree",
+        "bucket": "0",
+        "both": 0,
+        "left_only": 0,
+        "right_only": 0,
+        "neither": 0
+      },
+      {
+        "seed": 0,
+        "partition": "min_degree",
+        "bucket": "1-5",
+        "both": 6626,
+        "left_only": 2621,
+        "right_only": 717,
+        "neither": 7525
+      },
+      {
+        "seed": 0,
+        "partition": "min_degree",
+        "bucket": ">5",
+        "both": 15535,
+        "left_only": 4433,
+        "right_only": 1695,
+        "neither": 7177
+      },
+      {
+        "seed": 0,
+        "partition": "pair_history",
+        "bucket": "repeat",
+        "both": 15128,
+        "left_only": 1452,
+        "right_only": 323,
+        "neither": 62
+      },
+      {
+        "seed": 0,
+        "partition": "pair_history",
+        "bucket": "new",
+        "both": 7033,
+        "left_only": 5602,
+        "right_only": 2089,
+        "neither": 14640
+      }
+    ],
+    "disagreement_file": "output/artifacts/buckets_valinput_aa_sage_disagreements.csv.gz"
+  },
+  "score_sha256": {
+    "scores/cn_seed0_valid_pos.npy": "af16115fb01ea84ae7d3971a092c7ce2c1a25071980645970dc07b18ae2caea2",
+    "scores/cn_seed0_valid_neg.npy": "eff26b26ca473c57c290fb6040d026b44823959fb26e34c399c93c24521a305e",
+    "scores/cn_seed0_test_pos.npy": "b59ac29423f777073bed00dce35886f0ce25dd20ccb3931670ff98b84b4ff6d5",
+    "scores/cn_seed0_test_neg.npy": "b0f8bc32df996bd52a6077313a3c0edeb54683a5b0f2cf0f522b5340bfc10b98",
+    "scores/aa_seed0_valid_pos.npy": "a3741c79eee054789a8b7d9a9c8a9a28bea99104b5a49059db8ed291f13c6a20",
+    "scores/aa_seed0_valid_neg.npy": "1f11a96dea6c568d2029cafb81f788452ed4a868e2e8ff0387baaae3aeaaa354",
+    "scores/aa_seed0_test_pos.npy": "0de19cf2c88bc42b39635328bf0c9e78f140b30aa0f44b1f684ed0201aa7a026",
+    "scores/aa_seed0_test_neg.npy": "e7223ae51271623edc8f1744845f87d8a74161bef34e16552cfd7abc2ed2993e",
+    "scores/cn_aa_seed0_valid_pos.npy": "e4f9fea20ade30d4f4c102d70c818b1ffd65ce6d5880e5ad04f1586b68c0da8f",
+    "scores/cn_aa_seed0_valid_neg.npy": "b72cc2c71ae55b60217f0470e3e090ffd4fd7572946638b73bb0d79c0840c497",
+    "scores/cn_aa_seed0_test_pos.npy": "6cf9f01b3810b8abdc8ba6b6936db739e68133750178402b87d6fe9c82caf74b",
+    "scores/cn_aa_seed0_test_neg.npy": "0e73a5c9f754a423ad113dbf90c19eed4dbdda80182cbcf95f671abf729c9994",
+    "scores/mlp_local_seed0_valid_pos.npy": "32beb44e47cda134279b76c4141eefcf72a7c57e5439c6ecf870a9ac32641c44",
+    "scores/mlp_local_seed0_valid_neg.npy": "b6b0a291b9531bfa2116dccd954932eda13d13730a015cdf7566ca679bcd91b3",
+    "scores/mlp_local_seed0_test_pos.npy": "cad2da9241b69e861dbb68c01c5c32a74c56fe627104a9d774c3e5a03b32331f",
+    "scores/mlp_local_seed0_test_neg.npy": "360a2dba604155f152cb65f276d3ee30b4bf73e7c884c2dba8ce9784dbb2a3a6",
+    "scores/node2vec_local_seed0_valid_pos.npy": "a6fa13f8db281ae3e02a42b63ce20dde0d2f1041dc7a79445e991a99725f3181",
+    "scores/node2vec_local_seed0_valid_neg.npy": "4ab8e04b2ba8389a316884ef4c870bb98e9647bfc459646f711a9833494de6be",
+    "scores/node2vec_local_seed0_test_pos.npy": "204bf4af9d2e23b13cd463bc9d352c35df2ebb0b5d38c830778f38664135a184",
+    "scores/node2vec_local_seed0_test_neg.npy": "9921661c7b5cad1ee9c1469ed7798f0a2b820a23afe8b654c7b46eba04c10826",
+    "scores/sage_local_seed0_valid_pos.npy": "2011a6065999cf453982ea980ac2e1f4a93ec55aa998027d2668e855d65dcc18",
+    "scores/sage_local_seed0_valid_neg.npy": "12e7714151602d7fc2d01514799c689973cfd2ef6155986eeaf3ec4c7f9521f8",
+    "scores/sage_local_seed0_test_pos.npy": "86110c6a09072b2ab94effa78285de8b704bf9ea1868059e08d64813e54247c8",
+    "scores/sage_local_seed0_test_neg.npy": "51c092981b8296ab058ce1897d61e5266645f728602ef61421bdb76307a912f7",
+    "scores/cn_valinput_seed0_test_pos.npy": "b9502ada19d4b5ae580773d497b7e933f44e41bf5f7e577ac5063a11cf72802b",
+    "scores/cn_valinput_seed0_test_neg.npy": "53e5bba192b0b54721a7ae4df643797f14c56e87251845390135cc2487c2ba01",
+    "scores/aa_valinput_seed0_test_pos.npy": "20ced02ff2aebeb1ec68d9a1d4c1844d822f43330785b21820429b746fd71924",
+    "scores/aa_valinput_seed0_test_neg.npy": "de01d0212e3d77baf4b58a6d35574ec6a1f4516fc06394950aa2c6ef8cfc40e8",
+    "scores/sage_local_valinput_seed0_test_pos.npy": "440621c596060b6144370ab13e5a39c60d4fc0f3c491b52b1e7a3bdf680b1b8b",
+    "scores/sage_local_valinput_seed0_test_neg.npy": "013660cd4ff303b0cd188cb1f3159fa5f002ec9458b12ff72b94ef2f86531629"
+  },
+  "weights_verified": [
+    {
+      "method": "mlp_local",
+      "seed": 0
+    },
+    {
+      "method": "node2vec_local",
+      "seed": 0
+    },
+    {
+      "method": "sage_local",
+      "seed": 0
+    },
+    {
+      "method": "sage_local_valinput",
+      "seed": 0
+    }
+  ],
+  "checks": [
+    "official split sizes, finite float32 values and recorded evaluator metrics",
+    "source hashes and official pair-order manifests",
+    "bucket membership recomputed from training graph for both variants",
+    "all bucket sizes, counts, shares and global thresholds",
+    "exact AA/GraphSAGE intersection indices and disagreement exports",
+    "exact CN/AA lexicographic tie-break masks",
+    "both GraphSAGE reproduction gates"
+  ]
+}

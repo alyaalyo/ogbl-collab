@@ -131,6 +131,20 @@ and automatic bucket reports after the reproduction checks pass. See
 [local GraphSAGE instructions](docs/local-sage.md) for the fixed configuration,
 estimated runtime, artifacts and gate behavior.
 
+### Role 1 report and handoff
+
+The [editable NeurIPS-format LaTeX report](output/tex/team8_role1_report.tex) contains the
+available-score comparison, all bucket tables, AA/GraphSAGE disagreements and
+the test-only valinput experiment. It reports one local seed per learned model;
+the final ten-seed team study remains pending.
+
+See [handoff instructions](docs/role1-handoff.md) for Overleaf/local compilation,
+auditing scores, generating figures and packaging the evidence. Run
+`python -m collab.finalize_role1` after rebuilding both bucket reports, then
+`python reports/build_role1.py --bundle` with the optional report dependencies.
+These commands perform no training. The generated source is editable; preserve
+manual changes before regenerating it.
+
 ## Repository layout
 
 ```

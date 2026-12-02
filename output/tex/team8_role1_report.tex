@@ -1,0 +1,308 @@
+% Editable source generated from results/role1_report.json.
+% Compile from this directory: pdflatex team8_role1_report.tex (twice).
+% Regeneration overwrites this file; preserve editorial changes before rebuilding.
+% Official, unmodified NeurIPS 2026 style. Course report, not a conference submission.
+\documentclass{article}
+\usepackage[preprint,nonatbib]{neurips_2026}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx,array,booktabs,microtype,amsfonts}
+\usepackage{hyperref}
+\usepackage{url}
+\hypersetup{hidelinks,
+ pdftitle={Link Prediction Three Ways on ogbl-collab},pdfauthor={Team 8}}
+\graphicspath{{../figures/}{figures/}}
+\title{Link Prediction Three Ways on ogbl-collab:\\Reproduction and Bucket Analysis}
+\author{Alena Petrenko\And Irina Napalkova\And Ekaterina Salazkina}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+
+We compare local common-neighbour heuristics, frozen node2vec embeddings and a GraphSAGE encoder on the official temporal co-authorship split. AA reaches 52.40\% test Hits@50, versus 49.21\% for node2vec and 46.91\% for GraphSAGE. The aggregate ordering hides complementary hit sets: GraphSAGE recovers 2,873 positives missed by AA. We analyse common-neighbour, endpoint-degree and pair-history cohorts at each method's global negative threshold. Learned results use one local seed and do not estimate run-to-run uncertainty.
+
+\end{abstract}
+
+\section{Task and evaluation}
+
+{\small Team 8, B24-DS-01, Data and Knowledge Representation. Evidence snapshot: 2026-12-02.\par}
+
+Given collaborations up to 2017, rank author pairs that collaborate in 2019. The 2018 split is used for model selection. All methods use the same unweighted graph and official evaluation pairs [1,2].
+
+\begin{table}[ht]\centering
+\caption{Dataset and evaluation-pair sizes under the shared temporal protocol.}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr0.512821\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.487179\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Item} & \textbf{Observed / official size} \\ \midrule
+
+Authors / text features & 235,868 / 128 dimensions \\
+
+Training records / unique undirected pairs & 1,179,052 / 967,632 \\
+
+Validation / test positives & 60,084 / 46,329 \\
+
+Negatives per evaluation split & 100,000 fixed pairs \\
+
+Train + 2018 graph & 999,644 unique undirected pairs \\
+
+\bottomrule\end{tabular}\end{table}
+
+\subsection{Evaluation contract}
+
+Hits@50 counts a positive only when its score is \textbf{strictly greater} than the 50th-highest score among all 100,000 negatives. The same global threshold is retained inside every bucket. Hits@20 and Hits@100 check sensitivity to K. Bucket membership always uses the original training graph, including the secondary valinput experiment.
+
+\subsection{Scope of this version}
+
+This report completes the role-1 analysis and report assembly for the available evidence. The proposal's ten-seed final study is not complete. Local reproductions are kept separate from the teammates' aggregate-only results; they are not pooled or relabeled.
+
+\clearpage
+
+\section{Methods and overall results}
+
+CN counts shared neighbours; AA weights each shared neighbour w by 1/log(deg(w)) [3]. Both score only queried pairs using sparse row intersections. CN + AA orders pairs lexicographically by (CN, AA), represented by exact float32 ranks within each evaluation split; ranks are not probabilities.
+
+The learned methods share a three-linear-layer decoder on the elementwise product of node vectors, hidden size 256, ReLU and binary cross-entropy against an equal number of uniform random pairs. MLP uses the original text features. Node2vec uses frozen 128-dimensional vectors, p=q=1, ten walks of length 40, context size 10 and three skip-gram epochs [4]. GraphSAGE uses three mean-aggregation layers with hidden size 256 [5].
+
+\begin{table}[ht]\centering
+\caption{Fixed local configurations; selected and stopped decoder epochs (seed 0).}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr0.246548\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.197239\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.177515\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.378698\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Local model} & \textbf{Learning rate} & \textbf{Patience} & \textbf{Best / stopped epoch} \\ \midrule
+
+MLP & 0.01 & 20 & 122 / 142 \\
+
+node2vec & 0.01 & 20 & 10 / 30 \\
+
+GraphSAGE & 0.001 & 50 & 323 / 373 \\
+
+\bottomrule\end{tabular}\end{table}
+
+{\small Dropout is 0 for these local runs; all use an epoch cap of 400. GraphSAGE clips encoder and decoder gradients separately at 1.0. Patience 50 follows the documented role-3 reproduction attempt; MLP/node2vec retain 20. These are fixed local reproductions, not the completed role-2 tuning grid.\par}
+
+\begin{table}[ht]\centering
+\caption{Overall validation and test Hits@K (\%). Learned methods use one local seed; det. denotes a deterministic heuristic.}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr0.207101\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.082840\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.177515\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.177515\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.177515\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.177515\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Method} & \textbf{Runs} & \textbf{Val @50} & \textbf{Test @20} & \textbf{Test @50} & \textbf{Test @100} \\ \midrule
+
+CN & det. & 52.36 & 41.70 & 41.70 & 54.54 \\
+
+AA & det. & 63.01 & 44.64 & 52.40 & 54.54 \\
+
+CN + AA & det. & 63.01 & 44.65 & 52.40 & 54.54 \\
+
+MLP & 1 & 16.67 & 6.00 & 12.62 & 20.60 \\
+
+node2vec & 1 & 59.15 & 36.23 & 49.21 & 54.20 \\
+
+GraphSAGE & 1 & 55.28 & 36.77 & 46.91 & 52.01 \\
+
+\bottomrule\end{tabular}\end{table}
+
+\begin{figure}[ht]\centering\includegraphics[width=\linewidth,height=160pt,keepaspectratio]{role1_overall.png}
+\caption{Test Hits@50 on the training-only graph. Learned results are single-seed observations.}\end{figure}
+
+{\small Table and figure: Hits@K in percent. Standard deviations appear only when multiple learned seeds are available. Original teammate metrics (including GraphSAGE 48.13\%) are documented separately and are not substituted for the score-producing local runs.\par}
+
+\clearpage
+
+\section{Cohorts reveal the aggregate trade-offs}
+
+Each row uses the same positive-pair cohort for all methods. Sizes sum to 46,329 separately within each partition. Empty cohorts are N/A, not zero performance. Values are test Hits@50 in percent.
+
+\begin{table}[ht]\centering
+\caption{Test Hits@50 (\%) by fixed training-graph cohort, using each method's global negative threshold. N/A denotes an empty cohort.}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr0.222880\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.102564\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.094675\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.112426\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.112426\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.112426\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.120316\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.122288\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Cohort} & \textbf{Size} & \textbf{CN} & \textbf{AA} & \textbf{CN+AA} & \textbf{MLP} & \textbf{n2v} & \textbf{SAGE} \\ \midrule
+
+All & 46,329 & 41.70 & 52.40 & 52.40 & 12.62 & 49.21 & 46.91 \\
+
+CN = 0 & 21,061 & 0.00 & 0.00 & 0.00 & 2.40 & 7.16 & 12.15 \\
+
+CN = 1 & 5,949 & 0.00 & 83.34 & 83.34 & 7.75 & 50.90 & 43.22 \\
+
+CN = 2-4 & 9,466 & 100.00 & 100.00 & 100.00 & 15.81 & 89.26 & 76.68 \\
+
+CN >= 5 & 9,853 & 100.00 & 100.00 & 100.00 & 34.34 & 99.58 & 94.82 \\
+
+Min degree = 0 & 0 & N/A & N/A & N/A & N/A & N/A & N/A \\
+
+Min degree = 1-5 & 17,489 & 26.36 & 41.13 & 41.13 & 7.39 & 33.06 & 34.14 \\
+
+Min degree > 5 & 28,840 & 51.00 & 59.23 & 59.23 & 15.79 & 59.00 & 54.65 \\
+
+Repeat pair & 16,965 & 89.03 & 97.07 & 97.07 & 26.96 & 95.49 & 91.58 \\
+
+New pair & 29,364 & 14.35 & 26.59 & 26.59 & 4.34 & 22.47 & 21.10 \\
+
+\bottomrule\end{tabular}\end{table}
+
+\begin{figure}[ht]\centering\includegraphics[width=\linewidth,height=182pt,keepaspectratio]{role1_common_neighbors.png}
+\caption{Performance across common-neighbour cohorts. GraphSAGE recovers some zero-CN positives missed by AA.}\end{figure}
+
+\subsection{The CN tie effect}
+
+In the observed seed-0 heuristic scores, CN's 50th-negative threshold is 1. Its strict comparison therefore misses all 5,949 positives with exactly one common neighbour. AA recovers 4,958 of these and loses none of CN's hits. AA and CN + AA have identical test Hits@50 hit sets (24,277 pairs), although their Hits@20 values differ slightly. This supports a tie-related explanation for this dataset, not universal equivalence.
+
+The 21,061 positives with no common neighbour form 45.46\% of the test set. CN and AA miss all of them on the training graph. The degree-0 cohort is empty, so this split supplies no observed isolated-node cold-start evidence.
+
+\clearpage
+
+\section{Which positives does AA miss?}
+
+AA leads GraphSAGE by 5.49 percentage points overall, but their hits are not nested. They share 18,859 hits; 5,418 are AA-only and 2,873 are GraphSAGE-only. Counts below refer to the single available GraphSAGE seed.
+
+\begin{figure}[ht]\centering\includegraphics[width=\linewidth,height=148pt,keepaspectratio]{role1_intersections.png}
+\caption{AA and GraphSAGE hit-set intersections for each input graph. Labels show positive-pair counts; widths show shares.}\end{figure}
+
+\subsection{Exclusive hits by training common-neighbour count}
+
+\begin{table}[ht]\centering
+\caption{AA/GraphSAGE intersection counts by training common-neighbour count (seed 0).}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr0.195266\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.201183\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.201183\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.201183\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.201183\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Cohort} & \textbf{Both hit} & \textbf{AA only} & \textbf{SAGE only} & \textbf{Neither} \\ \midrule
+
+0 & 0 & 0 & 2,559 & 18,502 \\
+
+1 & 2,257 & 2,701 & 314 & 677 \\
+
+2-4 & 7,259 & 2,207 & 0 & 0 \\
+
+>=5 & 9,343 & 510 & 0 & 0 \\
+
+\bottomrule\end{tabular}\end{table}
+
+Of GraphSAGE's exclusive hits, 2,559 have no common neighbour and 314 have exactly one. GraphSAGE reaches 12.15\% on the zero-CN cohort, versus 7.16\% for node2vec and 0\% for AA. It recovers some positives with little local structural evidence, but loses more positives in the other cohorts.
+
+\subsection{Repeat versus new collaborations}
+
+\begin{table}[ht]\centering
+\caption{Repeat versus new collaborations on the training graph (test Hits@50, \%).}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr0.463511\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.161736\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.187377\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.187377\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{History in training graph} & \textbf{Size} & \textbf{AA @50} & \textbf{SAGE @50} \\ \midrule
+
+repeat & 16,965 & 97.07 & 91.58 \\
+
+new & 29,364 & 26.59 & 21.10 \\
+
+\bottomrule\end{tabular}\end{table}
+
+Repeat collaborations are substantially easier for every available method. The paired disagreements establish complementarity of hit sets; they do not identify a causal mechanism or measure an ensemble's performance. A future combination would require validation-based selection.
+
+{\small Exact disagreements are exported with official test row index, node IDs, both hit flags and the three cohort attributes. The compressed CSVs and NPZ index sets are in the handoff bundle; no author identities are inferred from node IDs.\par}
+
+\clearpage
+
+\section{Adding 2018 edges without retraining}
+
+The secondary experiment adds validation positives to the message-passing graph and reuses the selected GraphSAGE weights. CN and AA are recomputed. Only test is scored for this variant: validation positives are now input edges. Node2vec is excluded because changing its graph would require retraining.
+
+\begin{table}[ht]\centering
+\caption{Test Hits@K (\%) after adding 2018 edges to the input graph.}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr0.301775\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.232742\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.232742\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.232742\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Method} & \textbf{Test @20} & \textbf{Test @50} & \textbf{Test @100} \\ \midrule
+
+CN & 52.82 & 52.82 & 65.60 \\
+
+AA & 56.06 & 63.06 & 65.60 \\
+
+GraphSAGE & 42.66 & 53.04 & 59.93 \\
+
+\bottomrule\end{tabular}\end{table}
+
+\begin{figure}[ht]\centering\includegraphics[width=\linewidth,height=142pt,keepaspectratio]{role1_valinput.png}
+\caption{Test Hits@50 before and after adding validation edges. GraphSAGE uses the same selected weights in both cases.}\end{figure}
+
+\begin{table}[ht]\centering
+\caption{Original training cohorts retained across graph variants (test Hits@50, \%).}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr0.289941\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.110454\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.149901\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.149901\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.149901\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.149901\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Fixed training cohort} & \textbf{Size} & \textbf{AA train} & \textbf{AA +2018} & \textbf{SAGE train} & \textbf{SAGE +2018} \\ \midrule
+
+CN = 0 & 21,061 & 0.00 & 22.48 & 12.15 & 21.83 \\
+
+CN = 1 & 5,949 & 83.34 & 86.77 & 43.22 & 53.17 \\
+
+Min degree = 1-5 & 17,489 & 41.13 & 52.87 & 34.14 & 41.99 \\
+
+Min degree > 5 & 28,840 & 59.23 & 69.24 & 54.65 & 59.74 \\
+
+Repeat pair & 16,965 & 97.07 & 97.73 & 91.58 & 91.08 \\
+
+New pair & 29,364 & 26.59 & 43.03 & 21.10 & 31.07 \\
+
+\bottomrule\end{tabular}\end{table}
+
+GraphSAGE gains 6.13 points overall, reaching 53.04\%; AA reaches 63.06\%. On pairs with zero common neighbours in the \textbf{original} graph, AA now hits 22.48\% and GraphSAGE 21.83\%. Those pairs may acquire common neighbours through the new edges, so AA's gain does not contradict its zero-CN limitation.
+
+The expanded-graph hit sets share 22,161 positives, with 7,054 AA-only and 2,412 GraphSAGE-only. More input information does not guarantee improvement in every cohort.
+
+{\small Reproduction gate: baseline GraphSAGE 46.91\% lies within the proposal's 48.10 \ensuremath{\pm} 2 points; valinput 53.04\% lies within 54.63 \ensuremath{\pm} 2. Both checks passed before these comparisons were generated. These are fixed proposal targets, not a claim about a changing live leaderboard.\par}
+
+\clearpage
+
+\section{Reproducibility, limits and handoff}
+
+\subsection{Evidence checks}
+
+The final audit checks 30 finite float32 score files, official split lengths, recorded OGB metrics, source hashes and pair-order manifests. It recomputes all cohort memberships from the training graph, verifies bucket totals and thresholds, and checks exact AA/SAGE intersection indices. CN + AA hit masks match direct lexicographic comparisons for all validation/test positives.
+
+Selected-weight inference was additionally verified for 4 local model/graph combinations. Raw scores preserve official pair order. The model artifacts and source audits remain distinct from aggregate-only teammate results.
+
+\subsection{Rebuild without training}
+
+{\small\ttfamily python -m collab.buckets\\
+python -m collab.buckets --valinput\\
+python -m collab.finalize\_role1\\
+python reports/build\_role1.py --date 2026-12-02\par}
+
+Use the pinned experiment environment for auditing and requirements-report.txt for LaTeX/figure generation. Source tables, checksums, compressed disagreement CSVs, editable LaTeX and standalone PNG/SVG figures are packaged for handoff. The bundle includes scores but excludes the downloaded dataset and model weights. Optional \texttt{--verify-weights} repeats inference when the local checkpoints and embeddings are present.
+
+\subsection{Limits that remain visible}
+
+\textbf{Seed coverage.} The local learned results here are single-seed observations; the planned ten-seed means and sample deviations remain outstanding. \textbf{Protocol history.} Earlier teammate tuning computed test metrics, and GraphSAGE patience was raised after failed reproduction attempts; these choices must remain disclosed. The local runs use fixed documented settings. \textbf{Comparability.} Node2vec omits text concatenation and uses dense Adam. \textbf{Validation.} A clean environment on this Windows host is not a full reproduction on a teammate's machine or a T4.
+
+\subsection{Responsibilities after this handoff}
+
+\begin{table}[ht]\centering
+\caption{Available evidence and the remaining inputs for the team handoff.}
+\small\setlength{\tabcolsep}{3pt}
+\begin{tabular}{>{\raggedright\arraybackslash}p{\dimexpr0.252465\linewidth-2\tabcolsep\relax}>{\raggedright\arraybackslash}p{\dimexpr0.747535\linewidth-2\tabcolsep\relax}}
+\toprule
+\textbf{Role} & \textbf{Available now / external follow-up} \\ \midrule
+
+1: data, heuristics, analysis & Audited data/evaluator, both graph variants, complete available-score bucket analysis, exact disagreements and six-page report. \\
+
+2: MLP and node2vec & Local seed-0 scores available. Final validation-selected configurations, ten-seed arrays and final method text belong to role 2. \\
+
+3: GraphSAGE & Local baseline and valinput pass the gates. Additional seeds and final limitations text belong to role 3. \\
+
+\bottomrule\end{tabular}\end{table}
+
+\begin{thebibliography}{5}
+
+\bibitem{ref1} Hu et al. Open Graph Benchmark. NeurIPS, 2020. \href{https://arxiv.org/abs/2005.00687}{arXiv:2005.00687}.
+
+\bibitem{ref2} OGB. Link property prediction: ogbl-collab. \href{https://ogb.stanford.edu/docs/linkprop/#ogbl-collab}{Dataset and evaluation documentation}.
+
+\bibitem{ref3} Adamic and Adar. Friends and neighbors on the Web. Social Networks 25(3), 2003.
+
+\bibitem{ref4} Grover and Leskovec. node2vec. KDD, 2016. \href{https://arxiv.org/abs/1607.00653}{arXiv:1607.00653}.
+
+\bibitem{ref5} Hamilton, Ying and Leskovec. Inductive Representation Learning on Large Graphs. NeurIPS, 2017. \href{https://arxiv.org/abs/1706.02216}{arXiv:1706.02216}.
+
+\end{thebibliography}
+
+\end{document}

@@ -196,6 +196,21 @@ and enforces the GraphSAGE reproduction criterion on the available scores.
 Hashes record supplied file identity; they do not prove the supplier used the
 right pair order. That order remains part of the shared score-file contract.
 
-The final six-page team report and conclusions across seeds still depend on
-those inputs. Also retain role 3's documented limitations about
-single-seed variance, patience changes and test evaluation during tuning.
+The final conclusions across seeds still depend on those inputs. Retain role
+3's documented limitations about single-seed variance, patience changes and
+test evaluation during tuning.
+
+## Report assembly and handoff (2026-12-02)
+
+The available-evidence report is now assembled as
+[editable LaTeX in the official NeurIPS template](../output/tex/team8_role1_report.tex), with all method/cohort
+tables and four standalone figures. It explicitly distinguishes the completed
+single-seed analysis from the outstanding final multi-seed team experiment.
+The final audit checks 30 score files and can repeat selected-weight inference
+for all four local model/graph combinations. Exact AA/SAGE disagreements are
+exported as compressed CSVs for both graph variants.
+
+See [role-1 handoff](role1-handoff.md) for source regeneration, Overleaf upload,
+archive contents, integrity checks, remaining external inputs and a short
+presentation outline. Adding final team seeds requires updating the analysis
+and reviewing the report text, not merely relabeling these local runs.
